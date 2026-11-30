@@ -1,0 +1,36 @@
+﻿*
+!*/
+
+# 不忽略根目录的 git 文件
+!/.git*
+
+# 不忽略项目文件和源码/配置/插件
+!/*.uproject
+!/Source/**
+!/Config/**
+!/Plugins/**
+
+# LFS
+!/Content/**/*.uasset
+!/Content/**/*.umap
+!/RawContent/**/*
+
+# 忽略外部资产包
+/Content/External/
+
+# 显式排除生成目录
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+.idea/
+.vscode/
+/Plugins/**/Binaries/
+/Plugins/**/Intermediate/
+/Plugins/**/Saved/
+/Plugins/Developer/RiderLink/
+
+# 系统/IDE 生成文件
+.DS_Store
+Thumbs.db
