@@ -2,7 +2,7 @@
 *.uasset filter=lfs diff=lfs merge=lfs -text
 *.umap  filter=lfs diff=lfs merge=lfs -text
 
-# 原始内容（按需补充）
+# LFS 要加入的资产
 *.fbx  filter=lfs diff=lfs merge=lfs -text
 *.png  filter=lfs diff=lfs merge=lfs -text
 *.jpg  filter=lfs diff=lfs merge=lfs -text

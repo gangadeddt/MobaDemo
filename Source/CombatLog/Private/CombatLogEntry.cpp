@@ -1,0 +1,2 @@
+﻿#include "CombatLogEntry.h"
+
