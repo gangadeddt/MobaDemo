@@ -11,12 +11,9 @@
 !/Plugins/**
 
 # LFS
-!/Content/**/*.uasset
-!/Content/**/*.umap
+!/Content/AMoba/**/*.uasset
+!/Content/AMoba/**/*.umap
 !/RawContent/**/*
-
-# 忽略外部资产包
-/Content/External/
 
 # 显式排除生成目录
 Binaries/
