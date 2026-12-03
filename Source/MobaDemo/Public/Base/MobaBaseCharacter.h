@@ -5,6 +5,8 @@
 #include "GameFramework/Character.h"
 #include "MobaBaseCharacter.generated.h"
 
+class UMobaBaseAttributeSet;
+class UAttributeSet;
 class UGameplayAbility;
 
 UCLASS()
@@ -13,13 +15,8 @@ class MOBADEMO_API AMobaBaseCharacter : public ACharacter, public IAbilitySystem
 	GENERATED_BODY()
 
 public:
+	AMobaBaseCharacter();
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
-	
-	UFUNCTION(BlueprintCallable, Category = "Base|Attributes")
-	float GetSpeed() const;
-	
-	UFUNCTION(BlueprintCallable, Category = "Base|Attributes")
-	void SetSpeed(float S);
 	
 protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Base|Abilities", meta = (DisplayName = "基础攻击"))
@@ -28,7 +25,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Base|Abilities", meta = (DisplayName = "移动"))
 	TSubclassOf<UGameplayAbility> BaseMove;
 	
-	// TODO 改成AttributeSet
-	UPROPERTY(EditAnywhere, Category = "Base|Attributes")
-	float Speed {0.f};
+	UPROPERTY(EditDefaultsOnly, Category = "Base|Abilities", meta = (DisplayName = "属性数据表"))
+	TObjectPtr<UCurveTable> AttributeCurveTable;
 };

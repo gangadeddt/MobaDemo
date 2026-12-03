@@ -6,6 +6,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "MobaDemo/LogDeclare.h"
 #include "Player/MobaPlayerState.h"
+#include "Abilities/Attributes/MobaBaseAttributeSet.h"
 
 AMobaHeroBase::AMobaHeroBase()
 {
@@ -59,7 +60,10 @@ void AMobaHeroBase::PossessedBy(AController* NewController)
 			return;
 		}
 		
-		AbilitySystemComponent->InitAbilityActorInfo(MobaPlayerState, this);
+		MobaPlayerState->Initialize(this, AttributeCurveTable);
+		// AbilitySystemComponent->InitAbilityActorInfo(MobaPlayerState, this);
+		// AbilitySystemComponent->AddAttributeSetSubobject<UMobaBaseAttributeSet>(MobaPlayerState->GetAttributeSet());
+		// MobaPlayerState->InitializeAttributes(AttributeCurveTable);
 		
 		// 赋予能力
 		// 基础能力
@@ -88,7 +92,10 @@ void AMobaHeroBase::OnRep_PlayerState()
 			return;
 		}
 		
-		AbilitySystemComponent->InitAbilityActorInfo(MobaPlayerState, this);
+		MobaPlayerState->Initialize(this, AttributeCurveTable);
+		// AbilitySystemComponent->InitAbilityActorInfo(MobaPlayerState, this);
+		// AbilitySystemComponent->AddAttributeSetSubobject<UMobaBaseAttributeSet>(MobaPlayerState->GetAttributeSet());
+		// MobaPlayerState->InitializeAttributes(AttributeCurveTable);
 	}
 }
 

@@ -1,8 +1,23 @@
 ﻿#include "Abilities/Base/GA_BaseMove.h"
 
+#include "Abilities/Attributes/MobaBaseAttributeSet.h"
 #include "Abilities/Tasks/AbilityTask_MoveToLocation.h"
 #include "Base/MobaBaseCharacter.h"
 #include "Components/CapsuleComponent.h"
+#include "MobaDemo/LogDeclare.h"
+#include "Player/MobaPlayerState.h"
+#include "Tags/AbilityTags.h"
+#include "Utils/MobaBlueprintFunctionLibrary.h"
+
+UGA_BaseMove::UGA_BaseMove()
+{
+	SetAssetTags(FGameplayTag(AbilityTags::Base::Move).GetSingleTagContainer());
+	ReplicationPolicy = EGameplayAbilityReplicationPolicy::ReplicateYes;
+	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
+	bRetriggerInstancedAbility = true;
+	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::LocalPredicted;
+	NetSecurityPolicy = EGameplayAbilityNetSecurityPolicy::ClientOrServer;
+}
 
 void UGA_BaseMove::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
                                    const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
@@ -16,26 +31,21 @@ void UGA_BaseMove::ActivateAbility(const FGameplayAbilitySpecHandle Handle, cons
 		return;
 	}
 	
-	APlayerController* PlayerController = Cast<APlayerController>(Character->GetController());
-	if (!IsValid(PlayerController))
+	AMobaPlayerState* PS = Character->GetPlayerState<AMobaPlayerState>();
+	if (!IsValid(PS))
 	{
 		EndAbility(Handle, ActorInfo, ActivationInfo, false, false);
 		return;
 	}
 	
-	FHitResult Hit;
-	if (!PlayerController->GetHitResultUnderCursor(ECC_Visibility, false, Hit))
-	{
-		EndAbility(Handle, ActorInfo, ActivationInfo, false, false);
-		return;
-	}
+	FVector TargetLocation = PS->CacheHit.Location;
+	TargetLocation.Z = Character->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
+	PS->bIsMove = true;
+	// 角色转向
+	UMobaBlueprintFunctionLibrary::RotateActorFaceToTarget(Character, TargetLocation);
+	const UMobaBaseAttributeSet* AttributeSet = PS->GetAttributeSet();
+	const float Duration = FMath::SafeDivide(FVector::Dist(TargetLocation, Character->GetActorLocation()), AttributeSet->GetSpeed());
 	
-	FVector TargetLocation { Hit.Location.X, Hit.Location.Y, Character->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() };
-	Character->SetSpeed(500.f); // TODO 变更为实际情况
-	float Duration = FMath::SafeDivide(FVector::Dist(TargetLocation, Character->GetActorLocation()), Character->GetSpeed());
-	
-	// TODO 角色的转向
-
 	UAbilityTask_MoveToLocation* MoveTask = UAbilityTask_MoveToLocation::MoveToLocation(
 		this,
 		"MoveTask",
@@ -53,8 +63,10 @@ void UGA_BaseMove::ActivateAbility(const FGameplayAbilitySpecHandle Handle, cons
 void UGA_BaseMove::OnTargetLocationReached()
 {
 	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, false, false);
-	if (AMobaBaseCharacter* Character = Cast<AMobaBaseCharacter>(GetAvatarActorFromActorInfo()))
+	const AMobaBaseCharacter* Character = Cast<AMobaBaseCharacter>(GetAvatarActorFromActorInfo());
+	if (!IsValid(Character)) return;
+	if (AMobaPlayerState* PS = Character->GetPlayerState<AMobaPlayerState>())
 	{
-		Character->SetSpeed(0.f);
+		PS->bIsMove = false;
 	}
 }

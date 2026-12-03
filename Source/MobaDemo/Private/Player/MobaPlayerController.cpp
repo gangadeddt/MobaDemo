@@ -3,6 +3,9 @@
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
 #include "Abilities/MobaHeroAbilitySystemComponent.h"
+#include "Player/MobaPlayerState.h"
+#include "Tags/AbilityTags.h"
+#include "Utils/MobaBlueprintFunctionLibrary.h"
 
 void AMobaPlayerController::SetupInputComponent()
 {
@@ -18,7 +21,7 @@ void AMobaPlayerController::SetupInputComponent()
 	const auto& EnhancedInputComponent = Cast<UEnhancedInputComponent>(InputComponent);
 	if (!IsValid(EnhancedInputComponent)) return;
 	
-	EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Started, this, &ThisClass::Move);
+	EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Started, this, &ThisClass::RightClick);
 }
 
 void AMobaPlayerController::BeginPlay()
@@ -40,7 +43,17 @@ void AMobaPlayerController::ActivateAbility(const FGameplayTag& AbilityTag)
 	AbilitySystemComponent->TryActivateAbilitiesByTag(AbilityTag.GetSingleTagContainer());
 }
 
-void AMobaPlayerController::Move(const FInputActionValue&)
+void AMobaPlayerController::RightClick(const FInputActionValue&)
 {
-	ActivateAbility(AbilityTags::Base::Move);
+	AMobaPlayerState* PS = GetPlayerState<AMobaPlayerState>();
+	if (!IsValid(PS)) return;
+	
+	if (!GetHitResultUnderCursor(ECC_Visibility, false, PS->CacheHit))
+	{
+		return;
+	}
+
+	// TODO 根据点击检测到的内容区分行为 
+	// ActivateAbility(AbilityTags::Base::Move);
+	UMobaBlueprintFunctionLibrary::ActivateAbilityByTag(GetPawn(), AbilityTags::Base::Move);
 }

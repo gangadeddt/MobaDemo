@@ -26,5 +26,5 @@ private:
 	TObjectPtr<UInputAction> MoveAction;
 	
 	void ActivateAbility(const FGameplayTag& AbilityTag);
-	void Move(const FInputActionValue&);
+	void RightClick(const FInputActionValue&);
 };

@@ -1,17 +1,15 @@
 ﻿#include "Base/MobaBaseCharacter.h"
 
+#include "Abilities/Attributes/MobaBaseAttributeSet.h"
+
+AMobaBaseCharacter::AMobaBaseCharacter()
+{
+	bReplicates = true;
+	SetReplicatingMovement(true);
+}
+
 UAbilitySystemComponent* AMobaBaseCharacter::GetAbilitySystemComponent() const
 {
 	return nullptr;
-}
-
-float AMobaBaseCharacter::GetSpeed() const
-{
-	return Speed;
-}
-
-void AMobaBaseCharacter::SetSpeed(float S)
-{
-	Speed = S;
 }
 
