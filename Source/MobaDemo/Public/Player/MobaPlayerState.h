@@ -2,9 +2,12 @@
 
 #include "CoreMinimal.h"
 #include "AbilitySystemInterface.h"
+#include "GameplayAbilitySpec.h"
 #include "GameFramework/PlayerState.h"
 #include "MobaPlayerState.generated.h"
 
+struct FGameplayTag;
+class UGameplayAbility;
 class UMobaHeroAbilitySystemComponent;
 class UMobaBaseAttributeSet;
 
@@ -15,22 +18,19 @@ class MOBADEMO_API AMobaPlayerState : public APlayerState, public IAbilitySystem
 	
 public:
 	AMobaPlayerState();
+	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	
 	void Initialize(AActor* AvatarActor, const UCurveTable* AttributeCurveTable);
 	void InitializeAttributes(const UCurveTable* AttributeCurveTable);
+	void InitializeAbility(const TSubclassOf<UGameplayAbility>& AbilityClass, AActor* AvatarActor, const FGameplayTag& Tag);
+	FGameplayAbilitySpec* GetAbilitySpecByTag(const FGameplayTag& Tag);
 	
 	UFUNCTION(BlueprintCallable, Category = "State|Attributes")
 	UMobaBaseAttributeSet* GetAttributeSet() const;
 	
 	UFUNCTION(BlueprintCallable, Category = "State|Attributes")
 	float GetSpeed() const; // 返回目前应该的移动速度, 用于动画蓝图
-	
-	UPROPERTY(BlueprintReadWrite, Category = "State|Animation")
-	bool bIsMove {false}; // 是否在移动, 用于动画蓝图的移动判断
-	
-	UPROPERTY(BlueprintReadWrite, Category = "State|Abilities")
-	FHitResult CacheHit; // 用于记录点击行为的结果
 	
 private:
 	UPROPERTY(VisibleAnywhere, Category = "Player")
@@ -39,4 +39,6 @@ private:
 	UPROPERTY()
 	TObjectPtr<UMobaBaseAttributeSet> AttributeSet;
 	
+	UPROPERTY()
+	TMap<FGameplayTag, FGameplayAbilitySpec> AbilitySpecMapping;
 };

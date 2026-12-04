@@ -12,6 +12,7 @@ namespace AbilityTags
 namespace AbilityTags::Base
 {
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Move);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Attack);
 }
 
 namespace AbilityTags::Hero

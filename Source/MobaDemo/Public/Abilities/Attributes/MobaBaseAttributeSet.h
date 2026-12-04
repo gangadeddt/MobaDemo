@@ -21,9 +21,7 @@ public:
 	
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, Speed);
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, SpeedRate);
-	
-	UPROPERTY(BlueprintAssignable)
-	FAttributesInitialized OnAttributesInitialized;
+	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, AttackRange);
 	
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_Speed)
 	FGameplayAttributeData Speed; // 移动速度
@@ -31,16 +29,16 @@ public:
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_SpeedRate)
 	FGameplayAttributeData SpeedRate; // 速率
 	
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_AttackRange)
+	FGameplayAttributeData AttackRange; // 攻击范围
+
 private:
-	UPROPERTY(ReplicatedUsing = OnRep_AttributesInitialized)
-	bool bAttributesInitialized {false};
-	
-	UFUNCTION()
-	void OnRep_AttributesInitialized();
-	
 	UFUNCTION()
 	void OnRep_Speed(const FGameplayAttributeData& OldValue);
 	
 	UFUNCTION()
 	void OnRep_SpeedRate(const FGameplayAttributeData& OldValue);
+	
+	UFUNCTION()
+	void OnRep_AttackRange(const FGameplayAttributeData& OldValue);
 };

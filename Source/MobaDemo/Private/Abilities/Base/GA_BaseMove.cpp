@@ -1,13 +1,13 @@
 ﻿#include "Abilities/Base/GA_BaseMove.h"
 
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
-#include "Abilities/Tasks/AbilityTask_MoveToLocation.h"
+#include "Abilities/Tasks/AbilityTask_Repeat.h"
 #include "Base/MobaBaseCharacter.h"
-#include "Components/CapsuleComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "MobaDemo/LogDeclare.h"
+#include "Player/MobaPlayerController.h"
 #include "Player/MobaPlayerState.h"
 #include "Tags/AbilityTags.h"
-#include "Utils/MobaBlueprintFunctionLibrary.h"
 
 UGA_BaseMove::UGA_BaseMove()
 {
@@ -17,56 +17,73 @@ UGA_BaseMove::UGA_BaseMove()
 	bRetriggerInstancedAbility = true;
 	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::LocalPredicted;
 	NetSecurityPolicy = EGameplayAbilityNetSecurityPolicy::ClientOrServer;
+	
+	FAbilityTriggerData Triggers;
+	Triggers.TriggerTag = AbilityTags::Base::Move;
+	AbilityTriggers.Add(Triggers);
 }
 
-void UGA_BaseMove::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
-                                   const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
+void UGA_BaseMove::ActivateAbility(
+	const FGameplayAbilitySpecHandle Handle, 
+	const FGameplayAbilityActorInfo* ActorInfo,
+	const FGameplayAbilityActivationInfo ActivationInfo,
+	const FGameplayEventData* TriggerEventData)
 {
 	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
 	
-	AMobaBaseCharacter* Character = Cast<AMobaBaseCharacter>(GetAvatarActorFromActorInfo());
+	UE_LOGFMT(LogMobaAbilities, Warning, "要成功啊: {0}", TriggerEventData->EventMagnitude);
+	
+	const AMobaBaseCharacter* Character = Cast<AMobaBaseCharacter>(GetAvatarActorFromActorInfo());
 	if (!IsValid(Character))
 	{
-		EndAbility(Handle, ActorInfo, ActivationInfo, false, false);
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
 		return;
 	}
 	
-	AMobaPlayerState* PS = Character->GetPlayerState<AMobaPlayerState>();
-	if (!IsValid(PS))
+	const AMobaPlayerController* Controller = Character->GetController<AMobaPlayerController>();
+	if (!IsValid(Controller))
 	{
-		EndAbility(Handle, ActorInfo, ActivationInfo, false, false);
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
 		return;
 	}
 	
-	FVector TargetLocation = PS->CacheHit.Location;
-	TargetLocation.Z = Character->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
-	PS->bIsMove = true;
-	// 角色转向
-	UMobaBlueprintFunctionLibrary::RotateActorFaceToTarget(Character, TargetLocation);
-	const UMobaBaseAttributeSet* AttributeSet = PS->GetAttributeSet();
-	const float Duration = FMath::SafeDivide(FVector::Dist(TargetLocation, Character->GetActorLocation()), AttributeSet->GetSpeed());
+	if (!ActorInfo->IsLocallyControlled()) return;
 	
-	UAbilityTask_MoveToLocation* MoveTask = UAbilityTask_MoveToLocation::MoveToLocation(
-		this,
-		"MoveTask",
-		TargetLocation,
-		Duration,
-		nullptr,
-		nullptr
-	);
+	Hit = Controller->CacheHit;
 	
-	MoveTask->OnTargetLocationReached.AddDynamic(this, &ThisClass::OnTargetLocationReached);
-	MoveTask->OnTargetLocationReached.AddDynamic(this, &ThisClass::OnTargetLocationReached_BP);
-	MoveTask->ReadyForActivation();
+	StepTask = UAbilityTask_Repeat::RepeatAction(this, 1.f / 60.f, MAX_int32);
+	StepTask->OnPerformAction.AddDynamic(this, &ThisClass::OnStep);
+	StepTask->ReadyForActivation();
 }
 
 void UGA_BaseMove::OnTargetLocationReached()
 {
-	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, false, false);
-	const AMobaBaseCharacter* Character = Cast<AMobaBaseCharacter>(GetAvatarActorFromActorInfo());
-	if (!IsValid(Character)) return;
-	if (AMobaPlayerState* PS = Character->GetPlayerState<AMobaPlayerState>())
+	if (IsValid(StepTask))
 	{
-		PS->bIsMove = false;
+		StepTask->EndTask();
 	}
+	
+	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
+}
+
+void UGA_BaseMove::OnStep(int32 ActionNumber)
+{
+	AMobaBaseCharacter* Character = Cast<AMobaBaseCharacter>(GetAvatarActorFromActorInfo());
+	if (!Character)
+	{
+		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false); 
+		return;
+	}
+	
+	FVector ToTarget = Hit.Location - Character->GetActorLocation();
+	ToTarget.Z = 0.f;
+	
+	if (ToTarget.Length() <= Character->GetRadius())
+	{
+		OnTargetLocationReached();
+		OnTargetLocationReached_BP();
+		return;
+	}
+	
+	Character->AddMovementInput(ToTarget.GetSafeNormal(), 1.f);
 }

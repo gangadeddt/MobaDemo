@@ -9,6 +9,7 @@ namespace AbilityTags
 namespace AbilityTags::Base
 {
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Move, "AbilityTags.Base.Move", "移动");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Attack, "AbilityTags.Base.Attack", "普通攻击");
 }
 
 namespace AbilityTags::Hero

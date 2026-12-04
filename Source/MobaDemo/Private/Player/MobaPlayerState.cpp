@@ -3,6 +3,7 @@
 #include "Abilities/MobaHeroAbilitySystemComponent.h"
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
 #include "MobaDemo/LogDeclare.h"
+#include "Net/UnrealNetwork.h"
 
 AMobaPlayerState::AMobaPlayerState()
 {
@@ -12,6 +13,11 @@ AMobaPlayerState::AMobaPlayerState()
 	AbilitySystemComponent->SetReplicationMode(EGameplayEffectReplicationMode::Mixed);
 	
 	AttributeSet = CreateDefaultSubobject<UMobaBaseAttributeSet>("AttributeSet");
+}
+
+void AMobaPlayerState::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 }
 
 UAbilitySystemComponent* AMobaPlayerState::GetAbilitySystemComponent() const
@@ -33,8 +39,7 @@ UMobaBaseAttributeSet* AMobaPlayerState::GetAttributeSet() const
 
 float AMobaPlayerState::GetSpeed() const
 {
-	if (!bIsMove) return 0.f;
-	return AttributeSet->GetSpeed();
+	return AttributeSet->GetSpeed() * AttributeSet->GetSpeedRate();
 }
 
 void AMobaPlayerState::InitializeAttributes(const UCurveTable* AttributeCurveTable)
@@ -51,4 +56,15 @@ void AMobaPlayerState::InitializeAttributes(const UCurveTable* AttributeCurveTab
 	{
 		AttributeSet->SetPropertyByCurve(Pair.Key, Pair.Value, 1.f);
 	}
+}
+
+void AMobaPlayerState::InitializeAbility(const TSubclassOf<UGameplayAbility>& AbilityClass, AActor* AvatarActor, const FGameplayTag& Tag)
+{
+	AbilitySpecMapping.Emplace(Tag, FGameplayAbilitySpec(AbilityClass, 1.f, INDEX_NONE, AvatarActor));
+	AbilitySystemComponent->GiveAbility(*AbilitySpecMapping.Find(Tag));
+}
+
+FGameplayAbilitySpec* AMobaPlayerState::GetAbilitySpecByTag(const FGameplayTag& Tag)
+{
+	return AbilitySpecMapping.Find(Tag);
 }

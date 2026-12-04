@@ -7,6 +7,7 @@
 #include "MobaDemo/LogDeclare.h"
 #include "Player/MobaPlayerState.h"
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
+#include "Tags/AbilityTags.h"
 
 AMobaHeroBase::AMobaHeroBase()
 {
@@ -52,29 +53,16 @@ void AMobaHeroBase::PossessedBy(AController* NewController)
 	
 	if (AMobaPlayerState* MobaPlayerState = GetPlayerState<AMobaPlayerState>())
 	{
-		UAbilitySystemComponent* AbilitySystemComponent = MobaPlayerState->GetAbilitySystemComponent();
-		
-		if (!AbilitySystemComponent)
-		{
-			UE_LOG(LogMoba, Warning, TEXT("[AMobaHeroBase::PossessedBy] 没有拿到 AbilitySystemComponent"));
-			return;
-		}
-		
 		MobaPlayerState->Initialize(this, AttributeCurveTable);
-		// AbilitySystemComponent->InitAbilityActorInfo(MobaPlayerState, this);
-		// AbilitySystemComponent->AddAttributeSetSubobject<UMobaBaseAttributeSet>(MobaPlayerState->GetAttributeSet());
-		// MobaPlayerState->InitializeAttributes(AttributeCurveTable);
 		
 		// 赋予能力
-		// 基础能力
-		AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(BaseAttack, 1, INDEX_NONE, this));
-		AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(BaseMove, 1, INDEX_NONE, this));
-		// 英雄单位能力
-		AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(PassiveAbility, 1, INDEX_NONE, this));
-		AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(ActiveAbility_1, 1, INDEX_NONE, this));
-		AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(ActiveAbility_2, 1, INDEX_NONE, this));
-		AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(ActiveAbility_3, 1, INDEX_NONE, this));
-		AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(UniqueAbility, 1, INDEX_NONE, this));
+		MobaPlayerState->InitializeAbility(BaseAttack, this, AbilityTags::Base::Attack);
+		MobaPlayerState->InitializeAbility(BaseMove, this, AbilityTags::Base::Move);
+		// MobaPlayerState->InitializeAbility(PassiveAbility, this, AbilityTags::Base::Attack);
+		// MobaPlayerState->InitializeAbility(ActiveAbility_1, this, AbilityTags::Base::Attack);
+		// MobaPlayerState->InitializeAbility(ActiveAbility_2, this, AbilityTags::Base::Attack);
+		// MobaPlayerState->InitializeAbility(ActiveAbility_3, this, AbilityTags::Base::Attack);
+		// MobaPlayerState->InitializeAbility(UniqueAbility, this, AbilityTags::Base::Attack);
 	}
 }
 
@@ -84,18 +72,7 @@ void AMobaHeroBase::OnRep_PlayerState()
 	
 	if (AMobaPlayerState* MobaPlayerState = GetPlayerState<AMobaPlayerState>())
 	{
-		UAbilitySystemComponent* AbilitySystemComponent = MobaPlayerState->GetAbilitySystemComponent();
-		
-		if (!AbilitySystemComponent)
-		{
-			UE_LOG(LogMoba, Warning, TEXT("[AMobaHeroBase::OnRep_PlayerState] 没有拿到 AbilitySystemComponent"));
-			return;
-		}
-		
 		MobaPlayerState->Initialize(this, AttributeCurveTable);
-		// AbilitySystemComponent->InitAbilityActorInfo(MobaPlayerState, this);
-		// AbilitySystemComponent->AddAttributeSetSubobject<UMobaBaseAttributeSet>(MobaPlayerState->GetAttributeSet());
-		// MobaPlayerState->InitializeAttributes(AttributeCurveTable);
 	}
 }
 
@@ -108,5 +85,12 @@ void AMobaHeroBase::OnConstruction(const FTransform& Transform)
 		CameraBoom->TargetArmLength = SpringArmLength;
 		CameraBoom->SetRelativeRotation(DefaultArmRotation);
 	}
+}
+
+UMobaBaseAttributeSet* AMobaHeroBase::GetAttributeSet() const
+{
+	const AMobaPlayerState* PS = GetPlayerState<AMobaPlayerState>();
+	if (!IsValid(PS)) return nullptr;
+	return PS->GetAttributeSet();
 }
 

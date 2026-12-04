@@ -4,6 +4,8 @@
 #include "Abilities/MobaBaseAbility.h"
 #include "GA_BaseMove.generated.h"
 
+class UAbilityTask_Repeat;
+
 UCLASS()
 class MOBADEMO_API UGA_BaseMove : public UMobaBaseAbility
 {
@@ -18,8 +20,18 @@ protected:
 	
 	UFUNCTION(BlueprintImplementableEvent)
 	void OnTargetLocationReached_BP();
-	
+
 private:
+	UPROPERTY()
+	TObjectPtr<UAbilityTask_Repeat> StepTask;
+	
+	FHitResult Hit;
+	
+	bool bHaveTarget {false};
+	
 	UFUNCTION()
 	void OnTargetLocationReached();
+	
+	UFUNCTION()
+	void OnStep(int32 ActionNumber);
 };

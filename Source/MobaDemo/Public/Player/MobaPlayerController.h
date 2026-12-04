@@ -13,6 +13,12 @@ UCLASS()
 class MOBADEMO_API AMobaPlayerController : public APlayerController
 {
 	GENERATED_BODY()
+	
+public:
+	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
+	
+	UPROPERTY(Replicated, BlueprintReadWrite, Category = "State|Abilities")
+	FHitResult CacheHit; // 移动目标点
 
 protected:
 	virtual void SetupInputComponent() override;
@@ -24,7 +30,6 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Input|Actions")
 	TObjectPtr<UInputAction> MoveAction;
-	
-	void ActivateAbility(const FGameplayTag& AbilityTag);
+
 	void RightClick(const FInputActionValue&);
 };

@@ -1,5 +1,7 @@
 ﻿#include "Abilities/Attributes/MobaBaseAttributeSet.h"
 
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "MobaDemo/LogDeclare.h"
 #include "Net/UnrealNetwork.h"
 
@@ -9,6 +11,7 @@ void UMobaBaseAttributeSet::GetLifetimeReplicatedProps(TArray<class FLifetimePro
 	
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, Speed, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, SpeedRate, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, AttackRange, COND_None, REPNOTIFY_Always);
 }
 
 void UMobaBaseAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue)
@@ -24,6 +27,14 @@ void UMobaBaseAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribu
 void UMobaBaseAttributeSet::PostAttributeChange(const FGameplayAttribute& Attribute, float OldValue, float NewValue)
 {
 	Super::PostAttributeChange(Attribute, OldValue, NewValue);
+	
+	if (Attribute == GetSpeedAttribute() || Attribute == GetSpeedRateAttribute())
+	{
+		if (const ACharacter* Character = Cast<ACharacter>(GetOwningAbilitySystemComponent()->GetOwnerActor()))
+		{
+			Character->GetCharacterMovement()->MaxWalkSpeed = GetSpeed() * GetSpeedRate();
+		}
+	}
 }
 
 void UMobaBaseAttributeSet::SetPropertyByCurve(const FName& PropertyName, const FRealCurve* Curve, float Level)
@@ -58,14 +69,6 @@ void UMobaBaseAttributeSet::SetPropertyByCurve(const FName& PropertyName, const 
 	}
 }
 
-void UMobaBaseAttributeSet::OnRep_AttributesInitialized()
-{
-	if (bAttributesInitialized)
-	{
-		OnAttributesInitialized.Broadcast();
-	}
-}
-
 void UMobaBaseAttributeSet::OnRep_Speed(const FGameplayAttributeData& OldValue)
 {
 	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Speed, OldValue);
@@ -74,4 +77,9 @@ void UMobaBaseAttributeSet::OnRep_Speed(const FGameplayAttributeData& OldValue)
 void UMobaBaseAttributeSet::OnRep_SpeedRate(const FGameplayAttributeData& OldValue)
 {
 	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, SpeedRate, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_AttackRange(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, AttackRange, OldValue);
 }

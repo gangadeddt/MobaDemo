@@ -1,8 +1,13 @@
 ﻿#include "Utils/MobaBlueprintFunctionLibrary.h"
 
 #include "AbilitySystemComponent.h"
-#include "Kismet/GameplayStatics.h"
+#include "Abilities/Attributes/MobaBaseAttributeSet.h"
+#include "Base/MobaBaseCharacter.h"
+#include "Base/MobaHeroBase.h"
 #include "MobaDemo/LogDeclare.h"
+#include "Player/MobaPlayerController.h"
+#include "Player/MobaPlayerState.h"
+#include "Tags/AbilityTags.h"
 
 void UMobaBlueprintFunctionLibrary::RotateActorFaceToTarget(AActor* SourceActor, const FVector& TargetLocation)
 {
@@ -21,4 +26,64 @@ void UMobaBlueprintFunctionLibrary::ActivateAbilityByTag(AActor* Owner, const FG
 		return;
 	}
 	AbilitySystemComponent->TryActivateAbilitiesByTag(Tag.GetSingleTagContainer());
+}
+
+void UMobaBlueprintFunctionLibrary::MoveAndAttack(AMobaBaseCharacter* AbilityOwner, AActor* TargetActor, FVector& Location,  bool bDrawDebug)
+{
+	if (!IsValid(AbilityOwner) || !IsValid(TargetActor)) return;
+	
+	const UMobaBaseAttributeSet* AttributeSet = AbilityOwner->GetAttributeSet();
+	if (!IsValid(AttributeSet)) return;
+	
+	float TargetRadius = 0.f;
+	if (const IMobaBaseInterface* MobaBaseInterface = Cast<IMobaBaseInterface>(TargetActor))
+	{
+		TargetRadius = MobaBaseInterface->GetRadius();
+	}
+	
+	const float AttackRange = AttributeSet->GetAttackRange();
+	
+	if (bDrawDebug)
+	{
+		DrawDebugSphere(AbilityOwner->GetWorld(), AbilityOwner->GetActorLocation(), AttackRange, 16, FColor::Blue, false, 3.f);
+	}
+	
+	FVector V = TargetActor->GetActorLocation() - AbilityOwner->GetActorLocation();
+	V.Z = 0;
+	const FVector Direction = V.GetSafeNormal();
+	
+	if (const float Distance = V.Size2D() - TargetRadius; Distance > AttackRange) // 只需要能接触到碰撞体积即可
+	{
+		UE_LOGFMT(LogMobaAbilities, Warning, "[FUnc] Dis: {0}", Distance);
+		Location = AbilityOwner->GetActorLocation() + Distance * Direction;
+		UE_LOG(LogMobaAbilities, Warning, TEXT("Move"));
+		ActivateAbilityByTag(AbilityOwner, AbilityTags::Base::Move);
+		return;
+	}
+	
+	UE_LOG(LogMobaAbilities, Warning, TEXT("Attack"));
+	ActivateAbilityByTag(AbilityOwner, AbilityTags::Base::Attack);
+}
+
+float UMobaBlueprintFunctionLibrary::GetEdgeDistance(AMobaPlayerController* Controller, AActor* Target)
+{
+	if (!IsValid(Controller) || !IsValid(Target)) return 0.f;
+	
+	const AMobaHeroBase* Character = Controller->GetPawn<AMobaHeroBase>();
+	const AMobaPlayerState* PS = Controller->GetPlayerState<AMobaPlayerState>();
+	if (!IsValid(Character) || !IsValid(PS)) return 0.f;
+	
+	const FVector Start = Character->GetActorLocation();
+	const FVector End = Target->GetActorLocation();
+	const float AttackRange = PS->GetAttributeSet()->GetAttackRange();
+	float TargetRadius = 0.f;
+	
+	if (const IMobaBaseInterface* MobaBaseInterface = Cast<IMobaBaseInterface>(Target))
+	{
+		TargetRadius = MobaBaseInterface->GetRadius();
+	}
+	
+	const float Distance = FVector::Dist2D(Start, End);
+	const float EdgeDistance = Distance - AttackRange - TargetRadius;
+	return EdgeDistance;
 }

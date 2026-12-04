@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "AbilitySystemInterface.h"
+#include "MobaBaseInterface.h"
 #include "GameFramework/Character.h"
 #include "MobaBaseCharacter.generated.h"
 
@@ -10,13 +11,16 @@ class UAttributeSet;
 class UGameplayAbility;
 
 UCLASS()
-class MOBADEMO_API AMobaBaseCharacter : public ACharacter, public IAbilitySystemInterface
+class MOBADEMO_API AMobaBaseCharacter : public ACharacter, public IAbilitySystemInterface, public IMobaBaseInterface
 {
 	GENERATED_BODY()
 
 public:
 	AMobaBaseCharacter();
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+	virtual float GetRadius() const override;
+	virtual UMobaBaseAttributeSet* GetAttributeSet() const override;
+	virtual bool IsAlive() override;
 	
 protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Base|Abilities", meta = (DisplayName = "基础攻击"))
