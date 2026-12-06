@@ -25,9 +25,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<UAbilityTask_Repeat> StepTask;
 	
-	FHitResult Hit;
-	
-	bool bHaveTarget {false};
+	FVector End; // 移动的目标位置
 	
 	UFUNCTION()
 	void OnTargetLocationReached();

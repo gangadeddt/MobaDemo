@@ -3,13 +3,16 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
+#include "NiagaraFunctionLibrary.h"
 #include "Abilities/GameplayAbilityTypes.h"
-#include "Player/MobaPlayerState.h"
-#include "Tags/AbilityTags.h"
-#include "Utils/MobaBlueprintFunctionLibrary.h"
 #include "Base/MobaBaseCharacter.h"
-
+#include "Base/MobaHeroBase.h"
+#include "Base/MobaOrderComponent.h"
 #include "Net/UnrealNetwork.h"
+
+#include "Tags/AbilityTags.h"
+#include "GameObjects/MobaCursorClickObject.h"
+#include "MobaDemo/LogDeclare.h"
 
 void AMobaPlayerController::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -54,15 +57,22 @@ void AMobaPlayerController::RightClick(const FInputActionValue&)
 		return;
 	}
 	
-	if (const AActor* Target = CacheHit.GetActor(); IsValid(Target) && Target != GetPawn()) // TODO 改成判断是否为敌方单位
+	FGameplayEventData Payload;
+	
+	AMobaHeroBase* Hero = Cast<AMobaHeroBase>(GetCharacter());
+	if (AActor* Target = CacheHit.GetActor(); IsValid(Target) && Target != GetPawn()) // TODO 改成判断是否为敌方单位
 	{
 		if (Target->ActorHasTag("Enemy"))
 		{
+			Hero->SetOrder(EMobaOrderType::AttackTarget, Target, Target->GetActorLocation());
 			return;
 		}
 	}
 
-	FGameplayEventData Payload;
-	Payload.EventMagnitude = 100.f;
-	UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(GetPawn(), AbilityTags::Base::Move, Payload);
+	if (IsValid(CursorClickClass))
+	{
+		GetWorld()->SpawnActor<AMobaCursorClickObject>(CursorClickClass, CacheHit.Location, FRotator::ZeroRotator);
+	}
+	
+	Hero->SetOrder(EMobaOrderType::MoveToLocation, nullptr, CacheHit.Location);
 }

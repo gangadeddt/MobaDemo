@@ -18,6 +18,11 @@ UGA_BaseAttack::UGA_BaseAttack()
 	bRetriggerInstancedAbility = false;
 	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::LocalPredicted;
 	NetSecurityPolicy = EGameplayAbilityNetSecurityPolicy::ClientOrServer;
+	
+	FAbilityTriggerData TriggerData;
+	TriggerData.TriggerTag = AbilityTags::Base::Attack;
+	TriggerData.TriggerSource = EGameplayAbilityTriggerSource::GameplayEvent;
+	AbilityTriggers.Add(TriggerData);
 }
 
 void UGA_BaseAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
@@ -26,13 +31,16 @@ void UGA_BaseAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 {
 	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
 	
+	if (!TriggerEventData || !IsValid(TriggerEventData->OptionalObject))
+	{
+		K2_EndAbility();
+		return;
+	}
+	
 	AMobaHeroBase* Hero = Cast<AMobaHeroBase>(GetAvatarActorFromActorInfo());
 	if (!IsValid(Hero)) return;
 	
-	const AMobaPlayerController* Controller = Hero->GetController<AMobaPlayerController>();
-	if (!IsValid(Controller)) return;
-	
-	const AActor* TargetActor = Controller->CacheHit.GetActor();
+	const AActor* TargetActor = Cast<AActor>(TriggerEventData->OptionalObject);
 	if (!IsValid(TargetActor)) return;
 	
 	if (!IsValid(ListenTask)) // 只需要实例化一次
@@ -57,7 +65,7 @@ void UGA_BaseAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 	AttackTask->OnCompleted.AddDynamic(this, &ThisClass::K2_EndAbility);
 	AttackTask->OnInterrupted.AddDynamic(this, &ThisClass::K2_EndAbility);
 	AttackTask->OnCancelled.AddDynamic(this, &ThisClass::K2_EndAbility);
-	AttackTask->Activate();
+	AttackTask->ReadyForActivation();
 }
 
 void UGA_BaseAttack::OnAttackConfirm(FGameplayEventData Payload)

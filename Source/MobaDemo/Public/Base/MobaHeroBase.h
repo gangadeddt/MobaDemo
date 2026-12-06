@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "AbilitySystemInterface.h"
 #include "MobaBaseCharacter.h"
+#include "Abilities/Attributes/MobaBaseAttributeSet.h"
 #include "MobaHeroBase.generated.h"
 
 class UGameplayAbility;
@@ -21,8 +22,10 @@ public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	virtual void PossessedBy(AController* NewController) override;
 	virtual void OnRep_PlayerState() override;
+	virtual void OnRep_Controller() override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual UMobaBaseAttributeSet* GetAttributeSet() const override;
+	virtual float GetAttackRange() const override;
 
 protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Defaults|Camera")

@@ -3,11 +3,11 @@
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
 #include "Abilities/Tasks/AbilityTask_Repeat.h"
 #include "Base/MobaBaseCharacter.h"
-#include "GameFramework/CharacterMovementComponent.h"
+#include "Base/MobaHeroBase.h"
 #include "MobaDemo/LogDeclare.h"
-#include "Player/MobaPlayerController.h"
 #include "Player/MobaPlayerState.h"
 #include "Tags/AbilityTags.h"
+#include "Utils/MobaBlueprintFunctionLibrary.h"
 
 UGA_BaseMove::UGA_BaseMove()
 {
@@ -24,32 +24,20 @@ UGA_BaseMove::UGA_BaseMove()
 }
 
 void UGA_BaseMove::ActivateAbility(
-	const FGameplayAbilitySpecHandle Handle, 
+	const FGameplayAbilitySpecHandle Handle,
 	const FGameplayAbilityActorInfo* ActorInfo,
 	const FGameplayAbilityActivationInfo ActivationInfo,
 	const FGameplayEventData* TriggerEventData)
 {
 	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
 	
-	UE_LOGFMT(LogMobaAbilities, Warning, "要成功啊: {0}", TriggerEventData->EventMagnitude);
-	
-	const AMobaBaseCharacter* Character = Cast<AMobaBaseCharacter>(GetAvatarActorFromActorInfo());
-	if (!IsValid(Character))
+	if (!TriggerEventData || !TriggerEventData->TargetData.Get(0))
 	{
-		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
+		K2_EndAbility();
 		return;
 	}
 	
-	const AMobaPlayerController* Controller = Character->GetController<AMobaPlayerController>();
-	if (!IsValid(Controller))
-	{
-		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
-		return;
-	}
-	
-	if (!ActorInfo->IsLocallyControlled()) return;
-	
-	Hit = Controller->CacheHit;
+	End = TriggerEventData->TargetData.Get(0)->GetEndPoint();
 	
 	StepTask = UAbilityTask_Repeat::RepeatAction(this, 1.f / 60.f, MAX_int32);
 	StepTask->OnPerformAction.AddDynamic(this, &ThisClass::OnStep);
@@ -63,7 +51,7 @@ void UGA_BaseMove::OnTargetLocationReached()
 		StepTask->EndTask();
 	}
 	
-	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
+	K2_EndAbility();
 }
 
 void UGA_BaseMove::OnStep(int32 ActionNumber)
@@ -75,7 +63,7 @@ void UGA_BaseMove::OnStep(int32 ActionNumber)
 		return;
 	}
 	
-	FVector ToTarget = Hit.Location - Character->GetActorLocation();
+	FVector ToTarget = End - Character->GetActorLocation();
 	ToTarget.Z = 0.f;
 	
 	if (ToTarget.Length() <= Character->GetRadius())

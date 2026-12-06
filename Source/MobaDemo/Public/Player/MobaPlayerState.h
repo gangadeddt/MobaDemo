@@ -25,6 +25,7 @@ public:
 	void InitializeAttributes(const UCurveTable* AttributeCurveTable);
 	void InitializeAbility(const TSubclassOf<UGameplayAbility>& AbilityClass, AActor* AvatarActor, const FGameplayTag& Tag);
 	FGameplayAbilitySpec* GetAbilitySpecByTag(const FGameplayTag& Tag);
+	void RefreshActorInfo(AActor* AvatarActor);
 	
 	UFUNCTION(BlueprintCallable, Category = "State|Attributes")
 	UMobaBaseAttributeSet* GetAttributeSet() const;
@@ -41,4 +42,6 @@ private:
 	
 	UPROPERTY()
 	TMap<FGameplayTag, FGameplayAbilitySpec> AbilitySpecMapping;
+	
+	bool bInitialized {false};
 };

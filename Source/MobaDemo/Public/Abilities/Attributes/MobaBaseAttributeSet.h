@@ -5,7 +5,7 @@
 #include "AbilitySystemComponent.h"
 #include "MobaBaseAttributeSet.generated.h"
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FAttributesInitialized);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnAttributeChanged, const FGameplayAttribute&, Attribute, float, NewValue, float, OldValue);
 
 UCLASS()
 class MOBADEMO_API UMobaBaseAttributeSet : public UAttributeSet
@@ -22,6 +22,10 @@ public:
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, Speed);
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, SpeedRate);
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, AttackRange);
+	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, Health);
+	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, MaxHealth);
+	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, Attack);
+	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, Defence);
 	
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_Speed)
 	FGameplayAttributeData Speed; // 移动速度
@@ -31,6 +35,21 @@ public:
 	
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_AttackRange)
 	FGameplayAttributeData AttackRange; // 攻击范围
+	
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_Health)
+	FGameplayAttributeData Health;
+	
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_MaxHealth)
+	FGameplayAttributeData MaxHealth;
+	
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_Attack)
+	FGameplayAttributeData Attack;
+	
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_Defence)
+	FGameplayAttributeData Defence;
+	
+	UPROPERTY(BlueprintAssignable)
+	FOnAttributeChanged OnAttributeChanged;
 
 private:
 	UFUNCTION()
@@ -41,4 +60,16 @@ private:
 	
 	UFUNCTION()
 	void OnRep_AttackRange(const FGameplayAttributeData& OldValue);
+	
+	UFUNCTION()
+	void OnRep_Health(const FGameplayAttributeData& OldValue);
+	
+	UFUNCTION()
+	void OnRep_MaxHealth(const FGameplayAttributeData& OldValue);
+	
+	UFUNCTION()
+	void OnRep_Attack(const FGameplayAttributeData& OldValue);
+
+	UFUNCTION()
+	void OnRep_Defence(const FGameplayAttributeData& OldValue);
 };

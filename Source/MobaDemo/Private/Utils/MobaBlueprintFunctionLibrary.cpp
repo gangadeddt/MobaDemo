@@ -65,22 +65,18 @@ void UMobaBlueprintFunctionLibrary::MoveAndAttack(AMobaBaseCharacter* AbilityOwn
 	ActivateAbilityByTag(AbilityOwner, AbilityTags::Base::Attack);
 }
 
-float UMobaBlueprintFunctionLibrary::GetEdgeDistance(AMobaPlayerController* Controller, AActor* Target)
+float UMobaBlueprintFunctionLibrary::GetEdgeDistance(const AMobaBaseCharacter* StartActor, const AActor* EndActor)
 {
-	if (!IsValid(Controller) || !IsValid(Target)) return 0.f;
+	if (!IsValid(StartActor) || !IsValid(EndActor)) return 0.f;
 	
-	const AMobaHeroBase* Character = Controller->GetPawn<AMobaHeroBase>();
-	const AMobaPlayerState* PS = Controller->GetPlayerState<AMobaPlayerState>();
-	if (!IsValid(Character) || !IsValid(PS)) return 0.f;
-	
-	const FVector Start = Character->GetActorLocation();
-	const FVector End = Target->GetActorLocation();
-	const float AttackRange = PS->GetAttributeSet()->GetAttackRange();
+	const FVector Start = StartActor->GetActorLocation();
+	const FVector End = EndActor->GetActorLocation();
+	const float AttackRange = StartActor->GetAttackRange();
 	float TargetRadius = 0.f;
 	
-	if (const IMobaBaseInterface* MobaBaseInterface = Cast<IMobaBaseInterface>(Target))
+	if (const IMobaBaseInterface* BaseInterface = Cast<IMobaBaseInterface>(EndActor))
 	{
-		TargetRadius = MobaBaseInterface->GetRadius();
+		TargetRadius = BaseInterface->GetRadius();
 	}
 	
 	const float Distance = FVector::Dist2D(Start, End);

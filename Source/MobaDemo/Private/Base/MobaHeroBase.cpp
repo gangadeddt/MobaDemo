@@ -7,6 +7,7 @@
 #include "MobaDemo/LogDeclare.h"
 #include "Player/MobaPlayerState.h"
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
+#include "Player/MobaPlayerController.h"
 #include "Tags/AbilityTags.h"
 
 AMobaHeroBase::AMobaHeroBase()
@@ -63,6 +64,7 @@ void AMobaHeroBase::PossessedBy(AController* NewController)
 		// MobaPlayerState->InitializeAbility(ActiveAbility_2, this, AbilityTags::Base::Attack);
 		// MobaPlayerState->InitializeAbility(ActiveAbility_3, this, AbilityTags::Base::Attack);
 		// MobaPlayerState->InitializeAbility(UniqueAbility, this, AbilityTags::Base::Attack);
+		OnAttributeSetInitalized();
 	}
 }
 
@@ -72,7 +74,19 @@ void AMobaHeroBase::OnRep_PlayerState()
 	
 	if (AMobaPlayerState* MobaPlayerState = GetPlayerState<AMobaPlayerState>())
 	{
-		MobaPlayerState->Initialize(this, AttributeCurveTable);
+		MobaPlayerState->RefreshActorInfo(this);
+		OnAttributeSetInitalized();
+	}
+}
+
+void AMobaHeroBase::OnRep_Controller()
+{
+	Super::OnRep_Controller();
+	
+	if (AMobaPlayerState* MobaPlayerState = GetPlayerState<AMobaPlayerState>())
+	{
+		MobaPlayerState->RefreshActorInfo(this);
+		OnAttributeSetInitalized();
 	}
 }
 
@@ -92,5 +106,14 @@ UMobaBaseAttributeSet* AMobaHeroBase::GetAttributeSet() const
 	const AMobaPlayerState* PS = GetPlayerState<AMobaPlayerState>();
 	if (!IsValid(PS)) return nullptr;
 	return PS->GetAttributeSet();
+}
+
+float AMobaHeroBase::GetAttackRange() const
+{
+	if (const UMobaBaseAttributeSet* Attributes = GetAttributeSet())
+	{
+		return Attributes->GetAttackRange();
+	}
+	return 0.f;
 }
 

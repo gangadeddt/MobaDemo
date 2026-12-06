@@ -6,6 +6,8 @@
 #include "GameFramework/Character.h"
 #include "MobaBaseCharacter.generated.h"
 
+enum class EMobaOrderType : uint8;
+class UMobaOrderComponent;
 class UMobaBaseAttributeSet;
 class UAttributeSet;
 class UGameplayAbility;
@@ -20,7 +22,9 @@ public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	virtual float GetRadius() const override;
 	virtual UMobaBaseAttributeSet* GetAttributeSet() const override;
-	virtual bool IsAlive() override;
+	virtual bool IsAlive() const override;
+	virtual float GetAttackRange() const override;
+	void SetOrder(const EMobaOrderType& Type, AActor* Target, const FVector& Location);
 	
 protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Base|Abilities", meta = (DisplayName = "基础攻击"))
@@ -31,4 +35,10 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Base|Abilities", meta = (DisplayName = "属性数据表"))
 	TObjectPtr<UCurveTable> AttributeCurveTable;
+	
+	UPROPERTY(VisibleAnywhere, Category = "Order")
+	TObjectPtr<UMobaOrderComponent> OrderComponent;
+	
+	UFUNCTION(BlueprintImplementableEvent)
+	void OnAttributeSetInitalized();
 };

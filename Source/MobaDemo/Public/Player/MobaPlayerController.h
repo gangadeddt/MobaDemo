@@ -4,6 +4,8 @@
 #include "GameFramework/PlayerController.h"
 #include "MobaPlayerController.generated.h"
 
+class AMobaCursorClickObject;
+class UNiagaraSystem;
 struct FInputActionValue;
 struct FGameplayTag;
 class UInputAction;
@@ -23,6 +25,9 @@ public:
 protected:
 	virtual void SetupInputComponent() override;
 	virtual void BeginPlay() override;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Niagara")
+	TSubclassOf<AMobaCursorClickObject> CursorClickClass;
 	
 private:
 	UPROPERTY(EditDefaultsOnly, Category = "Input|Contexts")

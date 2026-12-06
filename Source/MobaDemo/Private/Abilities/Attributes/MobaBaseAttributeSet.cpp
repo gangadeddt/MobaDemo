@@ -12,15 +12,31 @@ void UMobaBaseAttributeSet::GetLifetimeReplicatedProps(TArray<class FLifetimePro
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, Speed, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, SpeedRate, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, AttackRange, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, Health, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, MaxHealth, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, Attack, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, Defence, COND_None, REPNOTIFY_Always);
 }
 
 void UMobaBaseAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue)
 {
 	Super::PreAttributeChange(Attribute, NewValue);
 	
-	if (Attribute == GetSpeedAttribute())
+	if (
+		Attribute == GetSpeedAttribute() ||
+		Attribute == GetAttackAttribute() ||
+		Attribute == GetDefenceAttribute()
+	)
 	{
 		if (NewValue < 0.f) NewValue = 0.f;
+	}
+	else if (Attribute == GetHealthAttribute())
+	{
+		NewValue = FMath::Clamp(NewValue, 0.f, GetMaxHealth());
+	}
+	else if (Attribute == GetMaxHealthAttribute())
+	{
+		if (NewValue <= 0.f) NewValue = 1.f;
 	}
 }
 
@@ -35,6 +51,12 @@ void UMobaBaseAttributeSet::PostAttributeChange(const FGameplayAttribute& Attrib
 			Character->GetCharacterMovement()->MaxWalkSpeed = GetSpeed() * GetSpeedRate();
 		}
 	}
+	else if (Attribute == GetMaxHealthAttribute())
+	{
+		SetHealth(NewValue);
+	}
+	
+	OnAttributeChanged.Broadcast(Attribute, OldValue, NewValue);
 }
 
 void UMobaBaseAttributeSet::SetPropertyByCurve(const FName& PropertyName, const FRealCurve* Curve, float Level)
@@ -82,4 +104,24 @@ void UMobaBaseAttributeSet::OnRep_SpeedRate(const FGameplayAttributeData& OldVal
 void UMobaBaseAttributeSet::OnRep_AttackRange(const FGameplayAttributeData& OldValue)
 {
 	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, AttackRange, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_Health(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Health, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_MaxHealth(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, MaxHealth, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_Attack(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Attack, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_Defence(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Defence, OldValue);
 }

@@ -3,7 +3,7 @@
 #include "Abilities/MobaHeroAbilitySystemComponent.h"
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
 #include "MobaDemo/LogDeclare.h"
-#include "Net/UnrealNetwork.h"
+#include "Player/MobaHUD.h"
 
 AMobaPlayerState::AMobaPlayerState()
 {
@@ -27,9 +27,20 @@ UAbilitySystemComponent* AMobaPlayerState::GetAbilitySystemComponent() const
 
 void AMobaPlayerState::Initialize(AActor* AvatarActor, const UCurveTable* AttributeCurveTable)
 {
+	if (bInitialized) return;
+	bInitialized = true;
 	AbilitySystemComponent->InitAbilityActorInfo(this, AvatarActor);
 	AbilitySystemComponent->AddAttributeSetSubobject<UMobaBaseAttributeSet>(AttributeSet);
 	InitializeAttributes(AttributeCurveTable);
+	if (!GetPlayerController()) return;
+	if (AMobaHUD* HUD = Cast<AMobaHUD>(GetPlayerController()->GetHUD()))
+	{
+		HUD->CreateMainUI();
+	}
+	else
+	{
+		UE_LOG(LogMobaAbilities, Warning, TEXT("[AMobaPlayerState::Initialize] None"));
+	}
 }
 
 UMobaBaseAttributeSet* AMobaPlayerState::GetAttributeSet() const
@@ -67,4 +78,18 @@ void AMobaPlayerState::InitializeAbility(const TSubclassOf<UGameplayAbility>& Ab
 FGameplayAbilitySpec* AMobaPlayerState::GetAbilitySpecByTag(const FGameplayTag& Tag)
 {
 	return AbilitySpecMapping.Find(Tag);
+}
+
+void AMobaPlayerState::RefreshActorInfo(AActor* AvatarActor)
+{
+	AbilitySystemComponent->InitAbilityActorInfo(this, AvatarActor);
+	if (!GetPlayerController()) return;
+	if (AMobaHUD* HUD = Cast<AMobaHUD>(GetPlayerController()->GetHUD()))
+	{
+		HUD->CreateMainUI();
+	}
+	else
+	{
+		UE_LOG(LogMobaAbilities, Warning, TEXT("[AMobaPlayerState::RefreshActorInfo] None"));
+	}
 }

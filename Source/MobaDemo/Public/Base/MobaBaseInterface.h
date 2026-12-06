@@ -6,7 +6,7 @@
 
 class UMobaBaseAttributeSet;
 
-UINTERFACE()
+UINTERFACE(BlueprintType, NotBlueprintable)
 class UMobaBaseInterface : public UInterface
 {
 	GENERATED_BODY()
@@ -18,11 +18,18 @@ class MOBADEMO_API IMobaBaseInterface
 
 public:
 	// 获取当前对象的半径
+	UFUNCTION(BlueprintCallable)
 	virtual float GetRadius() const = 0;
 	
 	// 获取属性集
+	UFUNCTION(BlueprintCallable)
 	virtual UMobaBaseAttributeSet* GetAttributeSet() const = 0;
 	
 	// 是否存活
-	virtual bool IsAlive() = 0;
+	UFUNCTION(BlueprintCallable)
+	virtual bool IsAlive() const = 0;
+	
+	// 获取攻击半径
+	UFUNCTION(BlueprintCallable)
+	virtual float GetAttackRange() const = 0;
 };

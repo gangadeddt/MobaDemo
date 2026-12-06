@@ -19,7 +19,8 @@ public class MobaDemo : ModuleRules
 			"GameplayTasks",
 			"GameplayAbilities",
 			"UMG",
-			"NetCore"
+			"NetCore",
+			"Niagara"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[]
