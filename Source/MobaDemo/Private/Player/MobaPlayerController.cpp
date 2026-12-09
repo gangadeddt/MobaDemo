@@ -57,8 +57,6 @@ void AMobaPlayerController::RightClick(const FInputActionValue&)
 		return;
 	}
 	
-	FGameplayEventData Payload;
-	
 	AMobaHeroBase* Hero = Cast<AMobaHeroBase>(GetCharacter());
 	if (AActor* Target = CacheHit.GetActor(); IsValid(Target) && Target != GetPawn()) // TODO 改成判断是否为敌方单位
 	{

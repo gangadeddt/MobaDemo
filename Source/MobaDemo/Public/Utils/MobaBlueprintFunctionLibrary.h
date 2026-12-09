@@ -4,6 +4,10 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "MobaBlueprintFunctionLibrary.generated.h"
 
+class UWidget;
+struct FOnAttributeChangeData;
+struct FGameplayAttribute;
+class UAbilitySystemComponent;
 class AMobaPlayerController;
 class AMobaBaseCharacter;
 struct FGameplayTag;
@@ -25,5 +29,8 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Utils")
 	static float GetEdgeDistance(const AMobaBaseCharacter* StartActor, const AActor* EndActor);
+	
+	UFUNCTION(BlueprintCallable, Category = "Utils")
+	static TOptional<float> CalculateBaseAttackDamage(AActor* Instigator, AActor* Target);
 	
 };

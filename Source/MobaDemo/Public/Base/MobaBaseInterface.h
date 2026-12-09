@@ -4,6 +4,8 @@
 #include "UObject/Interface.h"
 #include "MobaBaseInterface.generated.h"
 
+class UMobaBaseWidgetComponent;
+class UMobaAttributeRegisterComponent;
 class UMobaBaseAttributeSet;
 
 UINTERFACE(BlueprintType, NotBlueprintable)
@@ -32,4 +34,6 @@ public:
 	// 获取攻击半径
 	UFUNCTION(BlueprintCallable)
 	virtual float GetAttackRange() const = 0;
+	
+	virtual UMobaAttributeRegisterComponent* GetRegisterComponent() = 0;
 };

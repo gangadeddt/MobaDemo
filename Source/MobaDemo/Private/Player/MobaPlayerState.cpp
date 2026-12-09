@@ -30,17 +30,11 @@ void AMobaPlayerState::Initialize(AActor* AvatarActor, const UCurveTable* Attrib
 	if (bInitialized) return;
 	bInitialized = true;
 	AbilitySystemComponent->InitAbilityActorInfo(this, AvatarActor);
+	
+	// 仅在服务器执行
+	if (!HasAuthority()) return;
 	AbilitySystemComponent->AddAttributeSetSubobject<UMobaBaseAttributeSet>(AttributeSet);
-	InitializeAttributes(AttributeCurveTable);
-	if (!GetPlayerController()) return;
-	if (AMobaHUD* HUD = Cast<AMobaHUD>(GetPlayerController()->GetHUD()))
-	{
-		HUD->CreateMainUI();
-	}
-	else
-	{
-		UE_LOG(LogMobaAbilities, Warning, TEXT("[AMobaPlayerState::Initialize] None"));
-	}
+	InitializeAttributes(AttributeCurveTable); // 初始化属性表
 }
 
 UMobaBaseAttributeSet* AMobaPlayerState::GetAttributeSet() const
@@ -63,33 +57,15 @@ void AMobaPlayerState::InitializeAttributes(const UCurveTable* AttributeCurveTab
 		return;
 	}
 	
-	for (const auto& Pair : AttributeCurveTable->GetRowMap())
-	{
-		AttributeSet->SetPropertyByCurve(Pair.Key, Pair.Value, 1.f);
-	}
+	AttributeSet->InitAttributeSet(AttributeCurveTable);
 }
 
 void AMobaPlayerState::InitializeAbility(const TSubclassOf<UGameplayAbility>& AbilityClass, AActor* AvatarActor, const FGameplayTag& Tag)
 {
-	AbilitySpecMapping.Emplace(Tag, FGameplayAbilitySpec(AbilityClass, 1.f, INDEX_NONE, AvatarActor));
-	AbilitySystemComponent->GiveAbility(*AbilitySpecMapping.Find(Tag));
-}
-
-FGameplayAbilitySpec* AMobaPlayerState::GetAbilitySpecByTag(const FGameplayTag& Tag)
-{
-	return AbilitySpecMapping.Find(Tag);
+	AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(AbilityClass, 1.f, INDEX_NONE, AvatarActor));
 }
 
 void AMobaPlayerState::RefreshActorInfo(AActor* AvatarActor)
 {
 	AbilitySystemComponent->InitAbilityActorInfo(this, AvatarActor);
-	if (!GetPlayerController()) return;
-	if (AMobaHUD* HUD = Cast<AMobaHUD>(GetPlayerController()->GetHUD()))
-	{
-		HUD->CreateMainUI();
-	}
-	else
-	{
-		UE_LOG(LogMobaAbilities, Warning, TEXT("[AMobaPlayerState::RefreshActorInfo] None"));
-	}
 }

@@ -22,10 +22,8 @@ public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	virtual void PossessedBy(AController* NewController) override;
 	virtual void OnRep_PlayerState() override;
-	virtual void OnRep_Controller() override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual UMobaBaseAttributeSet* GetAttributeSet() const override;
-	virtual float GetAttackRange() const override;
 
 protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Defaults|Camera")
@@ -61,5 +59,4 @@ private:
 	// 大招
 	UPROPERTY(EditDefaultsOnly, Category = "Hero|Abilities", meta = (DisplayName = "大招"))
 	TSubclassOf<UGameplayAbility> UniqueAbility;
-	
 };

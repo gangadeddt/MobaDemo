@@ -8,7 +8,7 @@ UCLASS()
 class MOBADEMO_API UMobaBaseAbility : public UGameplayAbility
 {
 	GENERATED_BODY()
-
+	
 protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Abilities")
 	bool bDrawDebug {false};

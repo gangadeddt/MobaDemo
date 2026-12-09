@@ -2,21 +2,27 @@
 
 #include "CoreMinimal.h"
 #include "AttributeSet.h"
+#include "Base/MobaAttributeBindable.h"
 #include "Blueprint/UserWidget.h"
 #include "MobaAttributeWidget.generated.h"
 
-class UProgressBar;
+struct FOnAttributeChangeData;
 
 UCLASS()
-class MOBADEMO_API UMobaAttributeWidget : public UUserWidget
+class MOBADEMO_API UMobaAttributeWidget : public UUserWidget, public IMobaAttributeBindable
 {
 	GENERATED_BODY()
 
 public:
-	UFUNCTION(BlueprintCallable)
-	void OnAttributeChanged(const FGameplayAttribute& Attribute, float NewValue, float OldValue);
+	virtual void BindAttributeSource(UMobaAttributeRegisterComponent* InSource) override;
+	virtual void UnbindAttributeSource() override;
 	
 protected:
+	virtual void NativeDestruct() override;
+	
+	UFUNCTION(BlueprintImplementableEvent)
+	void PostAttributeChange_BP(const FGameplayAttribute& Attribute, float NewValue, float OldValue);
+	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "AttributeProgressBar")
 	FGameplayAttribute TargetAttribute;
 	
@@ -24,11 +30,13 @@ protected:
 	FGameplayAttribute MaxTargetAttribute;
 	
 	UPROPERTY(BlueprintReadWrite, Category = "AttributeProgressBar")
-	float Value;
+	float Value {0.f};
 	
 	UPROPERTY(BlueprintReadWrite, Category = "AttributeProgressBar")
-	float MaxValue;
+	float MaxValue {0.f};
 	
-	UFUNCTION(BlueprintImplementableEvent)
-	void PostAttributeChanged(const FGameplayAttribute& Attribute, float NewValue, float OldValue);
+private:
+	void HandleAttributeChange(const FOnAttributeChangeData& Data);
+	
+	TWeakObjectPtr<UMobaAttributeRegisterComponent> Source;
 };

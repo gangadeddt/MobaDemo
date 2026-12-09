@@ -6,6 +6,8 @@
 #include "GameFramework/Character.h"
 #include "MobaBaseCharacter.generated.h"
 
+class UMobaBaseWidgetComponent;
+class UMobaAttributeRegisterComponent;
 enum class EMobaOrderType : uint8;
 class UMobaOrderComponent;
 class UMobaBaseAttributeSet;
@@ -24,6 +26,7 @@ public:
 	virtual UMobaBaseAttributeSet* GetAttributeSet() const override;
 	virtual bool IsAlive() const override;
 	virtual float GetAttackRange() const override;
+	virtual UMobaAttributeRegisterComponent* GetRegisterComponent() override;
 	void SetOrder(const EMobaOrderType& Type, AActor* Target, const FVector& Location);
 	
 protected:
@@ -39,6 +42,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Order")
 	TObjectPtr<UMobaOrderComponent> OrderComponent;
 	
-	UFUNCTION(BlueprintImplementableEvent)
-	void OnAttributeSetInitalized();
+	UPROPERTY(VisibleAnywhere, Category = "Register")
+	TObjectPtr<UMobaAttributeRegisterComponent> AttributeRegisterComponent;
+	
+	UPROPERTY(VisibleAnywhere, Category = "Widget")
+	TObjectPtr<UMobaBaseWidgetComponent> WidgetComponent;
 };

@@ -2,6 +2,8 @@
 
 #include "AbilitySystemComponent.h"
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
+#include "Base/MobaAttributeBindable.h"
+#include "Base/MobaAttributeRegisterComponent.h"
 #include "Base/MobaBaseCharacter.h"
 #include "Base/MobaHeroBase.h"
 #include "MobaDemo/LogDeclare.h"
@@ -82,4 +84,22 @@ float UMobaBlueprintFunctionLibrary::GetEdgeDistance(const AMobaBaseCharacter* S
 	const float Distance = FVector::Dist2D(Start, End);
 	const float EdgeDistance = Distance - AttackRange - TargetRadius;
 	return EdgeDistance;
+}
+
+TOptional<float> UMobaBlueprintFunctionLibrary::CalculateBaseAttackDamage(AActor* Instigator, AActor* Target)
+{
+	if (!IsValid(Instigator) || !IsValid(Target)) return {};
+	
+	const IMobaBaseInterface* InstigatorInterface = Cast<IMobaBaseInterface>(Instigator);
+	const IMobaBaseInterface* TargetInterface = Cast<IMobaBaseInterface>(Target);
+	if (!InstigatorInterface || !TargetInterface) return {};
+	
+	const UMobaBaseAttributeSet* InstigatorAttributes = InstigatorInterface->GetAttributeSet();
+	const UMobaBaseAttributeSet* TargetAttributes = TargetInterface->GetAttributeSet();
+	if (!InstigatorAttributes || !TargetAttributes) return {};
+	
+	const float InstigatorAttack = InstigatorAttributes->GetAttack();
+	const float TargetDefence = TargetAttributes->GetDefence();
+	
+	return FMath::Clamp(InstigatorAttack - TargetDefence, 0.f, InstigatorAttack);
 }

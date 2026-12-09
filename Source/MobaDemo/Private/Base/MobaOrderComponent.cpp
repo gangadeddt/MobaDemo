@@ -1,6 +1,7 @@
 ﻿#include "Base/MobaOrderComponent.h"
 
 #include "AbilitySystemBlueprintLibrary.h"
+#include "AbilitySystemComponent.h"
 #include "Abilities/GameplayAbilityTargetTypes.h"
 #include "Abilities/GameplayAbilityTypes.h"
 #include "Base/MobaBaseCharacter.h"

@@ -10,8 +10,13 @@ UCLASS()
 class MOBADEMO_API AMobaHUD : public AHUD
 {
 	GENERATED_BODY()
+
+protected:
+	virtual void BeginPlay() override;
 	
-public:
-	UFUNCTION(BlueprintImplementableEvent)
-	void CreateMainUI();
+	UPROPERTY(EditDefaultsOnly, Category = "UI")
+	TSubclassOf<UUserWidget> MainUIClass;
+	
+	UPROPERTY(BlueprintReadWrite, Category = "UI")
+	TObjectPtr<UUserWidget> MainUI;
 };

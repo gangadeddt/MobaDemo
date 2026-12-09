@@ -22,12 +22,11 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Anim")
 	TObjectPtr<UAnimMontage> AttackMontage;
 	
-private:
-	UPROPERTY()
-	TObjectPtr<UAbilityTask_PlayMontageAndWait> AttackTask;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "GameplayEffect")
+	TSubclassOf<UGameplayEffect> ApplyDamageEffect;
 	
-	UPROPERTY()
-	TObjectPtr<UAbilityTask_WaitGameplayEvent> ListenTask;
+private:
+	TWeakObjectPtr<AActor> Target;
 	
 	UFUNCTION()
 	void OnAttackConfirm(FGameplayEventData Payload);

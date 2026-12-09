@@ -14,8 +14,12 @@ void UMobaBaseAttributeSet::GetLifetimeReplicatedProps(TArray<class FLifetimePro
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, AttackRange, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, Health, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, MaxHealth, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, Mana, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, MaxMana, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, Attack, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, Defence, COND_None, REPNOTIFY_Always);
+	
+	DOREPLIFETIME(ThisClass, bInitialized);
 }
 
 void UMobaBaseAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue)
@@ -38,6 +42,14 @@ void UMobaBaseAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribu
 	{
 		if (NewValue <= 0.f) NewValue = 1.f;
 	}
+	else if (Attribute == GetManaAttribute())
+	{
+		NewValue = FMath::Clamp(NewValue, 0.f, GetMaxMana());
+	}
+	else if (Attribute == GetMaxManaAttribute())
+	{
+		if (NewValue < 0.f) NewValue = 0.f;
+	}
 }
 
 void UMobaBaseAttributeSet::PostAttributeChange(const FGameplayAttribute& Attribute, float OldValue, float NewValue)
@@ -51,12 +63,32 @@ void UMobaBaseAttributeSet::PostAttributeChange(const FGameplayAttribute& Attrib
 			Character->GetCharacterMovement()->MaxWalkSpeed = GetSpeed() * GetSpeedRate();
 		}
 	}
-	else if (Attribute == GetMaxHealthAttribute())
-	{
-		SetHealth(NewValue);
-	}
 	
 	OnAttributeChanged.Broadcast(Attribute, OldValue, NewValue);
+}
+
+void UMobaBaseAttributeSet::InitAttributeSet(const UCurveTable* AttributeCurveTable, float Level)
+{
+	checkf(IsValid(AttributeCurveTable), TEXT("[UMobaBaseAttributeSet::InitAttributeSet] AttributeCurveTable is not valid"));
+	if (!IsValid(AttributeCurveTable))
+	{
+		UE_LOG(LogMobaAbilities, Warning, TEXT("[UMobaBaseAttributeSet::InitAttributeSet] AttributeCurveTable is not valid"));
+		return;
+	}
+	
+	for (const auto& Pair : AttributeCurveTable->GetRowMap())
+	{
+		SetPropertyByCurve(Pair.Key, Pair.Value, Level);
+	}
+	
+	SetHealth(GetMaxHealth());
+	SetMana(GetMaxMana());
+	
+	if (!bInitialized)
+	{
+		bInitialized = true;
+		OnAttributeSetInitialized.Broadcast();
+	}
 }
 
 void UMobaBaseAttributeSet::SetPropertyByCurve(const FName& PropertyName, const FRealCurve* Curve, float Level)
@@ -91,6 +123,14 @@ void UMobaBaseAttributeSet::SetPropertyByCurve(const FName& PropertyName, const 
 	}
 }
 
+void UMobaBaseAttributeSet::OnRep_Initialized()
+{
+	if (bInitialized)
+	{
+		OnAttributeSetInitialized.Broadcast();
+	}
+}
+
 void UMobaBaseAttributeSet::OnRep_Speed(const FGameplayAttributeData& OldValue)
 {
 	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Speed, OldValue);
@@ -114,6 +154,16 @@ void UMobaBaseAttributeSet::OnRep_Health(const FGameplayAttributeData& OldValue)
 void UMobaBaseAttributeSet::OnRep_MaxHealth(const FGameplayAttributeData& OldValue)
 {
 	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, MaxHealth, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_Mana(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Mana, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_MaxMana(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, MaxMana, OldValue);
 }
 
 void UMobaBaseAttributeSet::OnRep_Attack(const FGameplayAttributeData& OldValue)

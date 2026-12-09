@@ -5,9 +5,9 @@
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
 #include "Base/MobaHeroBase.h"
 #include "MobaDemo/LogDeclare.h"
-#include "Player/MobaPlayerController.h"
 #include "Tags/AbilityTags.h"
 #include "Tags/EventTags.h"
+#include "Tags/SetByCallerTags.h"
 #include "Utils/MobaBlueprintFunctionLibrary.h"
 
 UGA_BaseAttack::UGA_BaseAttack()
@@ -30,28 +30,35 @@ void UGA_BaseAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
                                      const FGameplayEventData* TriggerEventData)
 {
 	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
-	
+
 	if (!TriggerEventData || !IsValid(TriggerEventData->OptionalObject))
+	{
+		UE_LOG(LogMobaAbilities, Warning, TEXT("111"));
+		K2_EndAbility();
+		return;
+	}
+
+	const AActor* TargetActor = Cast<AActor>(TriggerEventData->OptionalObject);
+	UE_LOGFMT(LogMobaAbilities, Warning, "[UGA_BaseAttack::ActivateAbility] Target => {0}", TargetActor->GetName());
+	if (!IsValid(TargetActor))
+	{
+		K2_EndAbility();
+		return;
+	}
+	if (const IMobaBaseInterface* Interface = Cast<IMobaBaseInterface>(TargetActor); !Interface || !Interface->IsAlive())
 	{
 		K2_EndAbility();
 		return;
 	}
 	
-	AMobaHeroBase* Hero = Cast<AMobaHeroBase>(GetAvatarActorFromActorInfo());
-	if (!IsValid(Hero)) return;
-	
-	const AActor* TargetActor = Cast<AActor>(TriggerEventData->OptionalObject);
-	if (!IsValid(TargetActor)) return;
-	
-	if (!IsValid(ListenTask)) // 只需要实例化一次
-	{
-		ListenTask = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(this, Events::Gameplay::AttackConfirm);
-		ListenTask->EventReceived.AddDynamic(this, &ThisClass::OnAttackConfirm);
-		ListenTask->ReadyForActivation();
-	}
-	
+	Target = const_cast<AActor*>(TargetActor);
+
+	UAbilityTask_WaitGameplayEvent* ListenTask = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(this, Events::Gameplay::AttackConfirm);
+	ListenTask->EventReceived.AddDynamic(this, &ThisClass::OnAttackConfirm);
+	ListenTask->ReadyForActivation();
+
 	// 面向目标
-	UMobaBlueprintFunctionLibrary::RotateActorFaceToTarget(Hero, TargetActor->GetActorLocation());
+	UMobaBlueprintFunctionLibrary::RotateActorFaceToTarget(GetAvatarActorFromActorInfo(), TargetActor->GetActorLocation());
 	
 	checkf(IsValid(AttackMontage), TEXT("[UGA_BaseAttack] 攻击蒙太奇动画未配置"));
 	if (!IsValid(AttackMontage))
@@ -61,7 +68,7 @@ void UGA_BaseAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 	}
 	
 	// 发起攻击
-	AttackTask = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(this, "AttackMontage", AttackMontage);
+	UAbilityTask_PlayMontageAndWait* AttackTask = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(this, "AttackMontage", AttackMontage);
 	AttackTask->OnCompleted.AddDynamic(this, &ThisClass::K2_EndAbility);
 	AttackTask->OnInterrupted.AddDynamic(this, &ThisClass::K2_EndAbility);
 	AttackTask->OnCancelled.AddDynamic(this, &ThisClass::K2_EndAbility);
@@ -70,12 +77,31 @@ void UGA_BaseAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 
 void UGA_BaseAttack::OnAttackConfirm(FGameplayEventData Payload)
 {
-	const AMobaHeroBase* Hero = Cast<AMobaHeroBase>(GetAvatarActorFromActorInfo());
-	if (!IsValid(Hero)) return;
-	const FVector Location = Hero->GetActorLocation() + Hero->GetActorForwardVector() * 125.f;
-	
-	if (bDrawDebug)
+	if (!Target.IsValid() || !IsValid(GetAvatarActorFromActorInfo()))
 	{
-		DrawDebugSphere(GetWorld(), Location, 36.f, 36, FColor::Red, false, 3.f);
+		UE_LOG(LogMobaAbilities, Warning, TEXT("[UGA_BaseAttack::OnAttackConfirm] 目标已失效"));
+		return;
+	}
+	
+	const UAbilitySystemComponent* InstigatorASC = GetAbilitySystemComponentFromActorInfo_Ensured();
+	const FGameplayEffectContextHandle EffectContextHandle = InstigatorASC->MakeEffectContext();
+	const FGameplayEffectSpecHandle SpecHandle = InstigatorASC->MakeOutgoingSpec(ApplyDamageEffect, GetAbilityLevel(), EffectContextHandle);
+	
+	if (!SpecHandle.IsValid())
+	{
+		UE_LOG(LogMobaAbilities, Warning, TEXT("[UGA_BaseAttack::OnAttackConfirm] SpecHandle 无效"));
+		return;
+	}
+	
+	TOptional<float> Damage = UMobaBlueprintFunctionLibrary::CalculateBaseAttackDamage(GetAvatarActorFromActorInfo(), Target.Get());
+	if (!Damage.IsSet())
+	{
+		UE_LOG(LogMobaAbilities, Warning, TEXT("[UGA_BaseAttack::OnAttackConfirm] 伤害计算无效"));
+	}
+	
+	SpecHandle.Data->SetSetByCallerMagnitude(SetByCallerTags::ApplyDamage, -Damage.GetValue());
+	if (UAbilitySystemComponent* TargetASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Target.Get()))
+	{
+		TargetASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
 	}
 }

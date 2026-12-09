@@ -6,6 +6,7 @@
 #include "MobaBaseAttributeSet.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnAttributeChanged, const FGameplayAttribute&, Attribute, float, NewValue, float, OldValue);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnAttributeSetInitialized);
 
 UCLASS()
 class MOBADEMO_API UMobaBaseAttributeSet : public UAttributeSet
@@ -17,6 +18,7 @@ public:
 	virtual void PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue) override;
 	virtual void PostAttributeChange(const FGameplayAttribute& Attribute, float OldValue, float NewValue) override;
 	
+	void InitAttributeSet(const UCurveTable* AttributeCurveTable, float Level = 1.f);
 	void SetPropertyByCurve(const FName& PropertyName, const FRealCurve* Curve, float Level = 1.f);
 	
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, Speed);
@@ -24,6 +26,8 @@ public:
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, AttackRange);
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, Health);
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, MaxHealth);
+	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, Mana);
+	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, MaxMana);
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, Attack);
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, Defence);
 	
@@ -42,6 +46,12 @@ public:
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_MaxHealth)
 	FGameplayAttributeData MaxHealth;
 	
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_Mana)
+	FGameplayAttributeData Mana;
+	
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_MaxMana)
+	FGameplayAttributeData MaxMana;
+	
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_Attack)
 	FGameplayAttributeData Attack;
 	
@@ -50,8 +60,17 @@ public:
 	
 	UPROPERTY(BlueprintAssignable)
 	FOnAttributeChanged OnAttributeChanged;
+	
+	UPROPERTY(BlueprintAssignable)
+	FOnAttributeSetInitialized OnAttributeSetInitialized;
 
 private:
+	UPROPERTY(ReplicatedUsing = OnRep_Initialized)
+	bool bInitialized {false};
+	
+	UFUNCTION()
+	void OnRep_Initialized();
+	
 	UFUNCTION()
 	void OnRep_Speed(const FGameplayAttributeData& OldValue);
 	
@@ -66,6 +85,12 @@ private:
 	
 	UFUNCTION()
 	void OnRep_MaxHealth(const FGameplayAttributeData& OldValue);
+	
+	UFUNCTION()
+	void OnRep_Mana(const FGameplayAttributeData& OldValue);
+	
+	UFUNCTION()
+	void OnRep_MaxMana(const FGameplayAttributeData& OldValue);
 	
 	UFUNCTION()
 	void OnRep_Attack(const FGameplayAttributeData& OldValue);
