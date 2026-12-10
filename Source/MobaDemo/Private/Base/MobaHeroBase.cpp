@@ -8,6 +8,7 @@
 #include "Player/MobaPlayerState.h"
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
 #include "Base/MobaAttributeRegisterComponent.h"
+#include "Base/MobaStartupComponent.h"
 #include "Player/MobaPlayerController.h"
 #include "Tags/AbilityTags.h"
 
@@ -56,17 +57,8 @@ void AMobaHeroBase::PossessedBy(AController* NewController)
 	if (AMobaPlayerState* MobaPlayerState = GetPlayerState<AMobaPlayerState>())
 	{
 		MobaPlayerState->Initialize(this, AttributeCurveTable);
-		
-		// 赋予能力
-		MobaPlayerState->InitializeAbility(BaseAttack, this, AbilityTags::Base::Attack);
-		MobaPlayerState->InitializeAbility(BaseMove, this, AbilityTags::Base::Move);
-		// MobaPlayerState->InitializeAbility(PassiveAbility, this, AbilityTags::Base::Attack);
-		// MobaPlayerState->InitializeAbility(ActiveAbility_1, this, AbilityTags::Base::Attack);
-		// MobaPlayerState->InitializeAbility(ActiveAbility_2, this, AbilityTags::Base::Attack);
-		// MobaPlayerState->InitializeAbility(ActiveAbility_3, this, AbilityTags::Base::Attack);
-		// MobaPlayerState->InitializeAbility(UniqueAbility, this, AbilityTags::Base::Attack);
-		
 		AttributeRegisterComponent->EnsureInitialized();
+		StartupComponent->Start();
 	}
 }
 

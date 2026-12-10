@@ -37,4 +37,5 @@ private:
 	TObjectPtr<UInputAction> MoveAction;
 
 	void RightClick(const FInputActionValue&);
+	void SetHUDTarget(AActor* Target);
 };

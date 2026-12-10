@@ -13,6 +13,7 @@
 #include "Tags/AbilityTags.h"
 #include "GameObjects/MobaCursorClickObject.h"
 #include "MobaDemo/LogDeclare.h"
+#include "Player/MobaHUD.h"
 
 void AMobaPlayerController::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -58,11 +59,12 @@ void AMobaPlayerController::RightClick(const FInputActionValue&)
 	}
 	
 	AMobaHeroBase* Hero = Cast<AMobaHeroBase>(GetCharacter());
-	if (AActor* Target = CacheHit.GetActor(); IsValid(Target) && Target != GetPawn()) // TODO 改成判断是否为敌方单位
+	if (AActor* Target = CacheHit.GetActor(); IsValid(Target) && Target != GetPawn())
 	{
 		if (Target->ActorHasTag("Enemy"))
 		{
 			Hero->SetOrder(EMobaOrderType::AttackTarget, Target, Target->GetActorLocation());
+			SetHUDTarget(Target);
 			return;
 		}
 	}
@@ -73,4 +75,12 @@ void AMobaPlayerController::RightClick(const FInputActionValue&)
 	}
 	
 	Hero->SetOrder(EMobaOrderType::MoveToLocation, nullptr, CacheHit.Location);
+}
+
+void AMobaPlayerController::SetHUDTarget(AActor* Target)
+{
+	AMobaHUD* MobaHUD = GetHUD<AMobaHUD>();
+	if (!IsValid(MobaHUD)) return;
+	
+	MobaHUD->SetTarget(Target);
 }

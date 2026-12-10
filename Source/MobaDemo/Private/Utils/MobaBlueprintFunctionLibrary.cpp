@@ -6,6 +6,9 @@
 #include "Base/MobaAttributeRegisterComponent.h"
 #include "Base/MobaBaseCharacter.h"
 #include "Base/MobaHeroBase.h"
+#include "Blueprint/UserWidget.h"
+#include "Blueprint/WidgetTree.h"
+#include "Components/Widget.h"
 #include "MobaDemo/LogDeclare.h"
 #include "Player/MobaPlayerController.h"
 #include "Player/MobaPlayerState.h"
@@ -102,4 +105,41 @@ TOptional<float> UMobaBlueprintFunctionLibrary::CalculateBaseAttackDamage(AActor
 	const float TargetDefence = TargetAttributes->GetDefence();
 	
 	return FMath::Clamp(InstigatorAttack - TargetDefence, 0.f, InstigatorAttack);
+}
+
+void UMobaBlueprintFunctionLibrary::BindAttributeToWidgetTree(UUserWidget* RootWidget,
+	UMobaAttributeRegisterComponent* Source)
+{
+	if (!IsValid(RootWidget) || !IsValid(Source)) return;
+	
+	if (IMobaAttributeBindable* Bindable = Cast<IMobaAttributeBindable>(RootWidget))
+	{
+		Bindable->BindAttributeSource(Source);
+	}
+	
+	RootWidget->WidgetTree->ForEachWidgetAndDescendants([Source] (UWidget* Child)
+	{
+		if (IMobaAttributeBindable* Bindable = Cast<IMobaAttributeBindable>(Child))
+		{
+			Bindable->BindAttributeSource(Source);
+		}
+	});
+}
+
+void UMobaBlueprintFunctionLibrary::UnbindAttributeToWidgetTree(UUserWidget* RootWidget)
+{
+	if (!IsValid(RootWidget)) return;
+	
+	RootWidget->WidgetTree->ForEachWidgetAndDescendants([] (UWidget* Child)
+	{
+		if (IMobaAttributeBindable* Bindable = Cast<IMobaAttributeBindable>(Child))
+		{
+			Bindable->UnbindAttributeSource();
+		}
+	});
+	
+	if (IMobaAttributeBindable* Bindable = Cast<IMobaAttributeBindable>(RootWidget))
+	{
+		Bindable->UnbindAttributeSource();
+	}
 }

@@ -33,13 +33,21 @@ void UGA_BaseAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 
 	if (!TriggerEventData || !IsValid(TriggerEventData->OptionalObject))
 	{
-		UE_LOG(LogMobaAbilities, Warning, TEXT("111"));
 		K2_EndAbility();
 		return;
 	}
 
+	if (
+		const IMobaBaseInterface* BaseInterface = Cast<IMobaBaseInterface>(GetAvatarActorFromActorInfo());
+		BaseInterface && !BaseInterface->IsAlive()
+		)
+	{
+		K2_EndAbility();
+		return;
+	}
+	
 	const AActor* TargetActor = Cast<AActor>(TriggerEventData->OptionalObject);
-	UE_LOGFMT(LogMobaAbilities, Warning, "[UGA_BaseAttack::ActivateAbility] Target => {0}", TargetActor->GetName());
+	//UE_LOGFMT(LogMobaAbilities, Warning, "[UGA_BaseAttack::ActivateAbility] Target => {0}", TargetActor->GetName());
 	if (!IsValid(TargetActor))
 	{
 		K2_EndAbility();

@@ -39,7 +39,7 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Camera")
 	TObjectPtr<UCameraComponent> FollowCamera;
 	
-	/// 在英雄单位的基类中配置技能
+	/** 在组件中配置
 	// 被动技能
 	UPROPERTY(EditDefaultsOnly, Category = "Hero|Abilities", meta = (DisplayName = "被动技能"))
 	TSubclassOf<UGameplayAbility> PassiveAbility;
@@ -59,4 +59,5 @@ private:
 	// 大招
 	UPROPERTY(EditDefaultsOnly, Category = "Hero|Abilities", meta = (DisplayName = "大招"))
 	TSubclassOf<UGameplayAbility> UniqueAbility;
+	*/
 };

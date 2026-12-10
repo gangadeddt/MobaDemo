@@ -19,7 +19,6 @@ void UMobaBaseAttributeSet::GetLifetimeReplicatedProps(TArray<class FLifetimePro
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, Attack, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, Defence, COND_None, REPNOTIFY_Always);
 	
-	DOREPLIFETIME(ThisClass, bInitialized);
 }
 
 void UMobaBaseAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue)
@@ -64,7 +63,6 @@ void UMobaBaseAttributeSet::PostAttributeChange(const FGameplayAttribute& Attrib
 		}
 	}
 	
-	OnAttributeChanged.Broadcast(Attribute, OldValue, NewValue);
 }
 
 void UMobaBaseAttributeSet::InitAttributeSet(const UCurveTable* AttributeCurveTable, float Level)
@@ -83,12 +81,6 @@ void UMobaBaseAttributeSet::InitAttributeSet(const UCurveTable* AttributeCurveTa
 	
 	SetHealth(GetMaxHealth());
 	SetMana(GetMaxMana());
-	
-	if (!bInitialized)
-	{
-		bInitialized = true;
-		OnAttributeSetInitialized.Broadcast();
-	}
 }
 
 void UMobaBaseAttributeSet::SetPropertyByCurve(const FName& PropertyName, const FRealCurve* Curve, float Level)
@@ -120,14 +112,6 @@ void UMobaBaseAttributeSet::SetPropertyByCurve(const FName& PropertyName, const 
 	else
 	{
 		UE_LOGFMT(LogMobaAbilities, Warning, "[UMobaBaseAttributeSet::SetPropertyByCurve] 设置 {0} 属性失败", PropertyName);
-	}
-}
-
-void UMobaBaseAttributeSet::OnRep_Initialized()
-{
-	if (bInitialized)
-	{
-		OnAttributeSetInitialized.Broadcast();
 	}
 }
 

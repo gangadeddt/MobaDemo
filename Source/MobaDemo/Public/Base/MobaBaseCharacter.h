@@ -6,6 +6,7 @@
 #include "GameFramework/Character.h"
 #include "MobaBaseCharacter.generated.h"
 
+class UMobaStartupComponent;
 class UMobaBaseWidgetComponent;
 class UMobaAttributeRegisterComponent;
 enum class EMobaOrderType : uint8;
@@ -30,11 +31,13 @@ public:
 	void SetOrder(const EMobaOrderType& Type, AActor* Target, const FVector& Location);
 	
 protected:
+	/** 已变更为组件实现
 	UPROPERTY(EditDefaultsOnly, Category = "Base|Abilities", meta = (DisplayName = "基础攻击"))
 	TSubclassOf<UGameplayAbility> BaseAttack;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Base|Abilities", meta = (DisplayName = "移动"))
 	TSubclassOf<UGameplayAbility> BaseMove;
+	*/
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Base|Abilities", meta = (DisplayName = "属性数据表"))
 	TObjectPtr<UCurveTable> AttributeCurveTable;
@@ -47,4 +50,7 @@ protected:
 	
 	UPROPERTY(VisibleAnywhere, Category = "Widget")
 	TObjectPtr<UMobaBaseWidgetComponent> WidgetComponent;
+	
+	UPROPERTY(VisibleAnywhere, Category = "Startup Component")
+	TObjectPtr<UMobaStartupComponent> StartupComponent;
 };

@@ -37,6 +37,15 @@ void UGA_BaseMove::ActivateAbility(
 		return;
 	}
 	
+	if (
+		const IMobaBaseInterface* BaseInterface = Cast<IMobaBaseInterface>(GetAvatarActorFromActorInfo());
+		BaseInterface && !BaseInterface->IsAlive()
+	)
+	{
+		K2_EndAbility();
+		return;
+	}
+	
 	End = TriggerEventData->TargetData.Get(0)->GetEndPoint();
 	
 	StepTask = UAbilityTask_Repeat::RepeatAction(this, 1.f / 60.f, MAX_int32);

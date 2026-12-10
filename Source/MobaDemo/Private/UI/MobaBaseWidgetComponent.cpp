@@ -4,6 +4,7 @@
 #include "Base/MobaAttributeRegisterComponent.h"
 #include "Blueprint/WidgetTree.h"
 #include "MobaDemo/LogDeclare.h"
+#include "Utils/MobaBlueprintFunctionLibrary.h"
 
 UMobaBaseWidgetComponent::UMobaBaseWidgetComponent()
 {
@@ -15,11 +16,13 @@ void UMobaBaseWidgetComponent::BeginPlay()
 	Super::BeginPlay();
 	
 	BindAll();
+	// UMobaBlueprintFunctionLibrary::BindAttributeToWidgetTree(GetUserWidgetObject(), UMobaAttributeRegisterComponent::FindForActor(GetOwner()));
 }
 
 void UMobaBaseWidgetComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	UnbindAll();
+	// UMobaBlueprintFunctionLibrary::UnbindAttributeToWidgetTree(GetUserWidgetObject());
 	
 	Super::EndPlay(EndPlayReason);
 }

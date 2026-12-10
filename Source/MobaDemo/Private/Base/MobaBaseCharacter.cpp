@@ -3,11 +3,13 @@
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
 #include "Base/MobaOrderComponent.h"
 #include "Base/MobaAttributeRegisterComponent.h"
+#include "Base/MobaStartupComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "UI/MobaBaseWidgetComponent.h"
 
 AMobaBaseCharacter::AMobaBaseCharacter()
 {
+	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
 	SetReplicatingMovement(true);
 	
@@ -18,6 +20,8 @@ AMobaBaseCharacter::AMobaBaseCharacter()
 	WidgetComponent = CreateDefaultSubobject<UMobaBaseWidgetComponent>("Widget Component");
 	WidgetComponent->SetupAttachment(GetCapsuleComponent());
 	WidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);
+	
+	StartupComponent = CreateDefaultSubobject<UMobaStartupComponent>("Startup Component");
 }
 
 UAbilitySystemComponent* AMobaBaseCharacter::GetAbilitySystemComponent() const

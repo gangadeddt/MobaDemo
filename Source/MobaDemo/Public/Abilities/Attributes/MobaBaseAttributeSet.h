@@ -57,20 +57,8 @@ public:
 	
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_Defence)
 	FGameplayAttributeData Defence;
-	
-	UPROPERTY(BlueprintAssignable)
-	FOnAttributeChanged OnAttributeChanged;
-	
-	UPROPERTY(BlueprintAssignable)
-	FOnAttributeSetInitialized OnAttributeSetInitialized;
 
 private:
-	UPROPERTY(ReplicatedUsing = OnRep_Initialized)
-	bool bInitialized {false};
-	
-	UFUNCTION()
-	void OnRep_Initialized();
-	
 	UFUNCTION()
 	void OnRep_Speed(const FGameplayAttributeData& OldValue);
 	

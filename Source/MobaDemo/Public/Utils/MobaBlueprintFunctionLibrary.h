@@ -4,6 +4,7 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "MobaBlueprintFunctionLibrary.generated.h"
 
+class UMobaAttributeRegisterComponent;
 class UWidget;
 struct FOnAttributeChangeData;
 struct FGameplayAttribute;
@@ -32,5 +33,8 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Utils")
 	static TOptional<float> CalculateBaseAttackDamage(AActor* Instigator, AActor* Target);
+	
+	[[deprecated]] static void BindAttributeToWidgetTree(UUserWidget* RootWidget, UMobaAttributeRegisterComponent* Source);
+	[[deprecated]] static void UnbindAttributeToWidgetTree(UUserWidget* RootWidget);
 	
 };

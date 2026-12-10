@@ -2,6 +2,7 @@
 
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
 #include "Base/MobaAttributeRegisterComponent.h"
+#include "Base/MobaStartupComponent.h"
 #include "MobaDemo/LogDeclare.h"
 
 AMobaBaseMinion::AMobaBaseMinion()
@@ -23,9 +24,8 @@ void AMobaBaseMinion::BeginPlay()
 	
 	if (!HasAuthority()) return;
 	AbilitySystemComponent->AddAttributeSetSubobject<UMobaBaseAttributeSet>(AttributeSet);
-	AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(BaseAttack, 1.f, INDEX_NONE, this));
-	AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(BaseMove, 1.f, INDEX_NONE, this));
 	Startup();
+	StartupComponent->Start();
 }
 
 UAbilitySystemComponent* AMobaBaseMinion::GetAbilitySystemComponent() const
