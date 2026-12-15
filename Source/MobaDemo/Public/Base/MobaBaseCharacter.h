@@ -6,6 +6,7 @@
 #include "GameFramework/Character.h"
 #include "MobaBaseCharacter.generated.h"
 
+class UMobaUnitInitComponent;
 class UMobaStartupComponent;
 class UMobaBaseWidgetComponent;
 class UMobaAttributeRegisterComponent;
@@ -28,6 +29,7 @@ public:
 	virtual bool IsAlive() const override;
 	virtual float GetAttackRange() const override;
 	virtual UMobaAttributeRegisterComponent* GetRegisterComponent() override;
+	virtual void HandleOutOfHealth(AActor* Killer, AActor* Target) override;
 	void SetOrder(const EMobaOrderType& Type, AActor* Target, const FVector& Location);
 	
 protected:
@@ -39,18 +41,32 @@ protected:
 	TSubclassOf<UGameplayAbility> BaseMove;
 	*/
 	
+	/** 已迁移至 UMobaUnitInitComponent 组件
 	UPROPERTY(EditDefaultsOnly, Category = "Base|Abilities", meta = (DisplayName = "属性数据表"))
 	TObjectPtr<UCurveTable> AttributeCurveTable;
 	
-	UPROPERTY(VisibleAnywhere, Category = "Order")
+	UPROPERTY(EditDefaultsOnly, Category = "Base|Abilities", meta = (DisplayName = "ID"))
+	int32 ID; // 属性表中的唯一标识
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Base|Abilities", meta = (DisplayName = "单位数据表"))
+	FDataTableRowHandle UnitRow;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Base|Abilities", meta = (DisplayName = "初始化属性等级"))
+	int32 InitLevel = 1.f;
+	
+	UPROPERTY(VisibleAnywhere, Category = "Moba Startup Component")
+	TObjectPtr<UMobaStartupComponent> StartupComponent;
+	*/
+	
+	UPROPERTY(VisibleAnywhere, Category = "Moba Order")
 	TObjectPtr<UMobaOrderComponent> OrderComponent;
 	
-	UPROPERTY(VisibleAnywhere, Category = "Register")
+	UPROPERTY(VisibleAnywhere, Category = "Moba Register")
 	TObjectPtr<UMobaAttributeRegisterComponent> AttributeRegisterComponent;
 	
-	UPROPERTY(VisibleAnywhere, Category = "Widget")
+	UPROPERTY(VisibleAnywhere, Category = "Moba Widget")
 	TObjectPtr<UMobaBaseWidgetComponent> WidgetComponent;
 	
-	UPROPERTY(VisibleAnywhere, Category = "Startup Component")
-	TObjectPtr<UMobaStartupComponent> StartupComponent;
+	UPROPERTY(VisibleAnywhere, Category = "Moba Init Component")
+	TObjectPtr<UMobaUnitInitComponent> UnitInitComponent;
 };

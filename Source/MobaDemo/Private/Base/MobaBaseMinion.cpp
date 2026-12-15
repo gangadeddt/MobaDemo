@@ -1,9 +1,7 @@
 ﻿#include "Base/MobaBaseMinion.h"
 
+#include "MobaUnitInitComponent.h"
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
-#include "Base/MobaAttributeRegisterComponent.h"
-#include "Base/MobaStartupComponent.h"
-#include "MobaDemo/LogDeclare.h"
 
 AMobaBaseMinion::AMobaBaseMinion()
 {
@@ -24,8 +22,8 @@ void AMobaBaseMinion::BeginPlay()
 	
 	if (!HasAuthority()) return;
 	AbilitySystemComponent->AddAttributeSetSubobject<UMobaBaseAttributeSet>(AttributeSet);
-	Startup();
-	StartupComponent->Start();
+	UnitInitComponent->InitializeUnit();
+	BindEvents();
 }
 
 UAbilitySystemComponent* AMobaBaseMinion::GetAbilitySystemComponent() const
@@ -38,7 +36,20 @@ UMobaBaseAttributeSet* AMobaBaseMinion::GetAttributeSet() const
 	return AttributeSet;
 }
 
-void AMobaBaseMinion::Startup()
+void AMobaBaseMinion::HandleOutOfHealth(AActor* Killer, AActor* Target)
+{
+	Super::HandleOutOfHealth(Killer, Target);
+	
+	SetLifeSpan(1.f);
+}
+
+void AMobaBaseMinion::BindEvents()
+{
+	AttributeSet->OnOutOfHealth.AddDynamic(this, &ThisClass::HandleOutOfHealth);
+}
+
+/** 迁移由 MobaDataSubsystem 负责
+void AMobaBaseMinion::InitAttributes()
 {
 	checkf(AttributeCurveTable, TEXT("[AMobaBaseMinion::BeginPlay] 未配置数据表"));
 	if (!AttributeCurveTable)
@@ -53,5 +64,4 @@ void AMobaBaseMinion::Startup()
 	AttributeSet->InitSpeedRate(1.f);
 	AttributeSet->InitAttackRange(StartupAttackRange);
 }
-
-
+*/

@@ -36,4 +36,7 @@ public:
 	virtual float GetAttackRange() const = 0;
 	
 	virtual UMobaAttributeRegisterComponent* GetRegisterComponent() = 0;
+	
+	UFUNCTION()
+	virtual void HandleOutOfHealth(AActor* Killer, AActor* Target) = 0;
 };

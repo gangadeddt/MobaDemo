@@ -1,10 +1,14 @@
 ﻿#include "Base/MobaBaseCharacter.h"
 
+#include "MobaDataSubsystem.h"
+#include "MobaUnitInitComponent.h"
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
 #include "Base/MobaOrderComponent.h"
 #include "Base/MobaAttributeRegisterComponent.h"
 #include "Base/MobaStartupComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "MobaDemo/LogDeclare.h"
+#include "Tags/AbilityTags.h"
 #include "UI/MobaBaseWidgetComponent.h"
 
 AMobaBaseCharacter::AMobaBaseCharacter()
@@ -21,7 +25,9 @@ AMobaBaseCharacter::AMobaBaseCharacter()
 	WidgetComponent->SetupAttachment(GetCapsuleComponent());
 	WidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);
 	
-	StartupComponent = CreateDefaultSubobject<UMobaStartupComponent>("Startup Component");
+	// StartupComponent = CreateDefaultSubobject<UMobaStartupComponent>("Startup Component");
+	
+	UnitInitComponent = CreateDefaultSubobject<UMobaUnitInitComponent>("Unit Init Component");
 }
 
 UAbilitySystemComponent* AMobaBaseCharacter::GetAbilitySystemComponent() const
@@ -58,8 +64,50 @@ UMobaAttributeRegisterComponent* AMobaBaseCharacter::GetRegisterComponent()
 	return AttributeRegisterComponent;
 }
 
+void AMobaBaseCharacter::HandleOutOfHealth(AActor* Killer, AActor* Target)
+{
+	UE_LOGFMT(LogMobaAbilities, Warning, "{0} 被 {1} 击杀", Target->GetName(), Killer->GetName());
+	
+	UAbilitySystemComponent* AbilitySystemComponent = GetAbilitySystemComponent();
+	if (!IsValid(AbilitySystemComponent)) return;
+	
+	AbilitySystemComponent->TryActivateAbilitiesByTag(FGameplayTag(AbilityTags::Base::Death).GetSingleTagContainer());
+}
+
 void AMobaBaseCharacter::SetOrder(const EMobaOrderType& Type, AActor* Target, const FVector& Location)
 {
 	OrderComponent->SetOrder(Type, Target, Location);
 }
 
+/** 仅测试用, 已迁移
+bool AMobaBaseCharacter::InitUnitData()
+{
+	UMobaDataSubsystem* MobaDataSubsystem = GetGameInstance()->GetSubsystem<UMobaDataSubsystem>();
+	
+	if (!IsValid(MobaDataSubsystem))
+	{
+		UE_LOG(LogMoba, Error, TEXT("[AMobaBaseCharacter::InitUnitData] 获取 MobaDataSubsystem 失败"));
+		return false;
+	}
+	
+	const auto& RowHandle = MobaDataSubsystem->FindUnitRow(ID);
+	if (!RowHandle.IsSet())
+	{
+		UE_LOGFMT(LogMoba, Error, "[AMobaBaseCharacter::InitUnitData] 获取 ID = {0} 数据失败", ID);
+		return false;
+	}
+	
+	UnitRow = RowHandle.GetValue();
+	const bool Res = MobaDataSubsystem->InitUnit(this, UnitRow, InitLevel);
+	
+	if (!Res)
+	{
+		UE_LOG(LogMoba, Error, TEXT("[AMobaBaseCharacter::InitUnitData] 初始化单位失败"));
+	}
+	
+	GetAttributeSet()->SetHealth(GetAttributeSet()->GetMaxHealth());
+	GetAttributeSet()->SetMana(GetAttributeSet()->GetMaxMana());
+	
+	return Res;
+}
+*/

@@ -3,7 +3,6 @@
 #include "Abilities/MobaHeroAbilitySystemComponent.h"
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
 #include "MobaDemo/LogDeclare.h"
-#include "Player/MobaHUD.h"
 
 AMobaPlayerState::AMobaPlayerState()
 {
@@ -25,16 +24,14 @@ UAbilitySystemComponent* AMobaPlayerState::GetAbilitySystemComponent() const
 	return AbilitySystemComponent;
 }
 
-void AMobaPlayerState::Initialize(AActor* AvatarActor, const UCurveTable* AttributeCurveTable)
-{
-	if (bInitialized) return;
+void AMobaPlayerState::Initialize(AActor* AvatarActor)
+{	if (bInitialized) return;
 	bInitialized = true;
 	AbilitySystemComponent->InitAbilityActorInfo(this, AvatarActor);
 	
 	// 仅在服务器执行
 	if (!HasAuthority()) return;
 	AbilitySystemComponent->AddAttributeSetSubobject<UMobaBaseAttributeSet>(AttributeSet);
-	InitializeAttributes(AttributeCurveTable); // 初始化属性表
 }
 
 UMobaBaseAttributeSet* AMobaPlayerState::GetAttributeSet() const
@@ -45,6 +42,24 @@ UMobaBaseAttributeSet* AMobaPlayerState::GetAttributeSet() const
 float AMobaPlayerState::GetSpeed() const
 {
 	return AttributeSet->GetSpeed() * AttributeSet->GetSpeedRate();
+}
+
+void AMobaPlayerState::RefreshActorInfo(AActor* AvatarActor)
+{
+	AbilitySystemComponent->InitAbilityActorInfo(this, AvatarActor);
+}
+
+/** 均迁移由 MobaDataSubsystem 负责
+void AMobaPlayerState::Initialize(AActor* AvatarActor, const UCurveTable* AttributeCurveTable)
+{
+	if (bInitialized) return;
+	bInitialized = true;
+	AbilitySystemComponent->InitAbilityActorInfo(this, AvatarActor);
+	
+	// 仅在服务器执行
+	if (!HasAuthority()) return;
+	AbilitySystemComponent->AddAttributeSetSubobject<UMobaBaseAttributeSet>(AttributeSet);
+	// !!! 该部分已迁移至 UMobaUnitInitComponent !!! InitializeAttributes(AttributeCurveTable); // 初始化属性表
 }
 
 void AMobaPlayerState::InitializeAttributes(const UCurveTable* AttributeCurveTable)
@@ -64,8 +79,4 @@ void AMobaPlayerState::InitializeAbility(const TSubclassOf<UGameplayAbility>& Ab
 {
 	AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(AbilityClass, 1.f, INDEX_NONE, AvatarActor));
 }
-
-void AMobaPlayerState::RefreshActorInfo(AActor* AvatarActor)
-{
-	AbilitySystemComponent->InitAbilityActorInfo(this, AvatarActor);
-}
+*/

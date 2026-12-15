@@ -2,7 +2,6 @@
 
 #include "CoreMinimal.h"
 #include "AbilitySystemInterface.h"
-#include "GameplayAbilitySpec.h"
 #include "GameFramework/PlayerState.h"
 #include "MobaPlayerState.generated.h"
 
@@ -21,9 +20,7 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	
-	void Initialize(AActor* AvatarActor, const UCurveTable* AttributeCurveTable);
-	void InitializeAttributes(const UCurveTable* AttributeCurveTable);
-	void InitializeAbility(const TSubclassOf<UGameplayAbility>& AbilityClass, AActor* AvatarActor, const FGameplayTag& Tag);
+	void Initialize(AActor* AvatarActor);
 	void RefreshActorInfo(AActor* AvatarActor);
 	
 	UFUNCTION(BlueprintCallable, Category = "State|Attributes")

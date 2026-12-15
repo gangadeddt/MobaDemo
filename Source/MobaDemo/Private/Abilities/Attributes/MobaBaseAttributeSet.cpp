@@ -1,5 +1,6 @@
 ﻿#include "Abilities/Attributes/MobaBaseAttributeSet.h"
 
+#include "GameplayEffectExtension.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "MobaDemo/LogDeclare.h"
@@ -62,9 +63,75 @@ void UMobaBaseAttributeSet::PostAttributeChange(const FGameplayAttribute& Attrib
 			Character->GetCharacterMovement()->MaxWalkSpeed = GetSpeed() * GetSpeedRate();
 		}
 	}
-	
 }
 
+void UMobaBaseAttributeSet::PostGameplayEffectExecute(const struct FGameplayEffectModCallbackData& Data)
+{
+	Super::PostGameplayEffectExecute(Data);
+	
+	if (Data.EvaluatedData.Attribute == GetHealthAttribute() && GetHealth() <= 0.f)
+	{
+		const FGameplayEffectContextHandle ContextHandle = Data.EffectSpec.GetEffectContext();
+		
+		if (const UAbilitySystemComponent* InstigatorASC = ContextHandle.GetOriginalInstigatorAbilitySystemComponent(); IsValid(InstigatorASC))
+		{
+			OnOutOfHealth.Broadcast(InstigatorASC->GetAvatarActor(), GetOwningAbilitySystemComponent()->GetAvatarActor());
+		}
+	}
+}
+
+void UMobaBaseAttributeSet::InitAfterDefault()
+{
+	SetHealth(GetMaxHealth());
+	SetMana(GetMaxMana());
+}
+
+void UMobaBaseAttributeSet::OnRep_Speed(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Speed, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_SpeedRate(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, SpeedRate, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_AttackRange(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, AttackRange, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_Health(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Health, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_MaxHealth(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, MaxHealth, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_Mana(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Mana, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_MaxMana(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, MaxMana, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_Attack(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Attack, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_Defence(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Defence, OldValue);
+}
+
+/** 均已迁移至 MobaData 子系统
 void UMobaBaseAttributeSet::InitAttributeSet(const UCurveTable* AttributeCurveTable, float Level)
 {
 	checkf(IsValid(AttributeCurveTable), TEXT("[UMobaBaseAttributeSet::InitAttributeSet] AttributeCurveTable is not valid"));
@@ -114,48 +181,4 @@ void UMobaBaseAttributeSet::SetPropertyByCurve(const FName& PropertyName, const 
 		UE_LOGFMT(LogMobaAbilities, Warning, "[UMobaBaseAttributeSet::SetPropertyByCurve] 设置 {0} 属性失败", PropertyName);
 	}
 }
-
-void UMobaBaseAttributeSet::OnRep_Speed(const FGameplayAttributeData& OldValue)
-{
-	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Speed, OldValue);
-}
-
-void UMobaBaseAttributeSet::OnRep_SpeedRate(const FGameplayAttributeData& OldValue)
-{
-	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, SpeedRate, OldValue);
-}
-
-void UMobaBaseAttributeSet::OnRep_AttackRange(const FGameplayAttributeData& OldValue)
-{
-	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, AttackRange, OldValue);
-}
-
-void UMobaBaseAttributeSet::OnRep_Health(const FGameplayAttributeData& OldValue)
-{
-	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Health, OldValue);
-}
-
-void UMobaBaseAttributeSet::OnRep_MaxHealth(const FGameplayAttributeData& OldValue)
-{
-	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, MaxHealth, OldValue);
-}
-
-void UMobaBaseAttributeSet::OnRep_Mana(const FGameplayAttributeData& OldValue)
-{
-	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Mana, OldValue);
-}
-
-void UMobaBaseAttributeSet::OnRep_MaxMana(const FGameplayAttributeData& OldValue)
-{
-	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, MaxMana, OldValue);
-}
-
-void UMobaBaseAttributeSet::OnRep_Attack(const FGameplayAttributeData& OldValue)
-{
-	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Attack, OldValue);
-}
-
-void UMobaBaseAttributeSet::OnRep_Defence(const FGameplayAttributeData& OldValue)
-{
-	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Defence, OldValue);
-}
+*/

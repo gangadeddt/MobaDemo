@@ -37,6 +37,7 @@ void AMobaPlayerController::SetupInputComponent()
 	if (!IsValid(EnhancedInputComponent)) return;
 	
 	EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Started, this, &ThisClass::RightClick);
+	EnhancedInputComponent->BindAction(ChooseAction, ETriggerEvent::Started, this, &ThisClass::Choose);
 }
 
 void AMobaPlayerController::BeginPlay()
@@ -75,6 +76,11 @@ void AMobaPlayerController::RightClick(const FInputActionValue&)
 	}
 	
 	Hero->SetOrder(EMobaOrderType::MoveToLocation, nullptr, CacheHit.Location);
+}
+
+void AMobaPlayerController::Choose(const FInputActionValue&)
+{
+	
 }
 
 void AMobaPlayerController::SetHUDTarget(AActor* Target)

@@ -1,6 +1,7 @@
 ﻿#include "Base/MobaHeroBase.h"
 
 #include "AbilitySystemComponent.h"
+#include "MobaUnitInitComponent.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -56,9 +57,10 @@ void AMobaHeroBase::PossessedBy(AController* NewController)
 	
 	if (AMobaPlayerState* MobaPlayerState = GetPlayerState<AMobaPlayerState>())
 	{
-		MobaPlayerState->Initialize(this, AttributeCurveTable);
+		MobaPlayerState->Initialize(this);
+		UnitInitComponent->InitializeUnit();
 		AttributeRegisterComponent->EnsureInitialized();
-		StartupComponent->Start();
+		BindEvents();
 	}
 }
 
@@ -89,5 +91,17 @@ UMobaBaseAttributeSet* AMobaHeroBase::GetAttributeSet() const
 	const AMobaPlayerState* PS = GetPlayerState<AMobaPlayerState>();
 	if (!IsValid(PS)) return nullptr;
 	return PS->GetAttributeSet();
+}
+
+void AMobaHeroBase::HandleOutOfHealth(AActor* Killer, AActor* Target)
+{
+	Super::HandleOutOfHealth(Killer, Target);
+	
+}
+
+void AMobaHeroBase::BindEvents()
+{
+	if (!IsValid(GetAttributeSet())) return;
+	GetAttributeSet()->OnOutOfHealth.AddDynamic(this, &ThisClass::HandleOutOfHealth);
 }
 

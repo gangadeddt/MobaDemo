@@ -30,12 +30,16 @@ protected:
 	TSubclassOf<AMobaCursorClickObject> CursorClickClass;
 	
 private:
+	void RightClick(const FInputActionValue&);
+	void Choose(const FInputActionValue&);
+	void SetHUDTarget(AActor* Target);
+	
 	UPROPERTY(EditDefaultsOnly, Category = "Input|Contexts")
 	TArray<TObjectPtr<UInputMappingContext>> InputMappingContexts;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Input|Actions")
 	TObjectPtr<UInputAction> MoveAction;
-
-	void RightClick(const FInputActionValue&);
-	void SetHUDTarget(AActor* Target);
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Input|Actions")
+	TObjectPtr<UInputAction> ChooseAction;
 };

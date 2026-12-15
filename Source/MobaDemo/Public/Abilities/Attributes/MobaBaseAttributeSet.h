@@ -3,13 +3,13 @@
 #include "CoreMinimal.h"
 #include "AttributeSet.h"
 #include "AbilitySystemComponent.h"
+#include "MobaUnitAttributeSetInit.h"
 #include "MobaBaseAttributeSet.generated.h"
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnAttributeChanged, const FGameplayAttribute&, Attribute, float, NewValue, float, OldValue);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnAttributeSetInitialized);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnOutOfHealth, AActor*, Instigator, AActor*, Target);
 
 UCLASS()
-class MOBADEMO_API UMobaBaseAttributeSet : public UAttributeSet
+class MOBADEMO_API UMobaBaseAttributeSet : public UAttributeSet, public IMobaUnitAttributeSetInit
 {
 	GENERATED_BODY()
 	
@@ -17,9 +17,8 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue) override;
 	virtual void PostAttributeChange(const FGameplayAttribute& Attribute, float OldValue, float NewValue) override;
-	
-	void InitAttributeSet(const UCurveTable* AttributeCurveTable, float Level = 1.f);
-	void SetPropertyByCurve(const FName& PropertyName, const FRealCurve* Curve, float Level = 1.f);
+	virtual void PostGameplayEffectExecute(const struct FGameplayEffectModCallbackData& Data) override;
+	virtual void InitAfterDefault() override;
 	
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, Speed);
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, SpeedRate);
@@ -57,6 +56,9 @@ public:
 	
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_Defence)
 	FGameplayAttributeData Defence;
+	
+	UPROPERTY(BlueprintAssignable)
+	FOnOutOfHealth OnOutOfHealth;
 
 private:
 	UFUNCTION()

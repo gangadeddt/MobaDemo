@@ -15,19 +15,13 @@ public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	virtual UMobaBaseAttributeSet* GetAttributeSet() const override;
 	
-protected:
-	UPROPERTY(EditDefaultsOnly, Category = "Attributes")
-	float StartupSpeed {100.f};
-
-	UPROPERTY(EditDefaultsOnly, Category = "Attributes")
-	float StartupAttackRange {125.f};
-	
 private:
+	void BindEvents();
+	virtual void HandleOutOfHealth(AActor* Killer, AActor* Target) override;
+	
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
 	
 	UPROPERTY()
 	TObjectPtr<UMobaBaseAttributeSet> AttributeSet;
-	
-	void Startup();
 };

@@ -36,5 +36,4 @@ public:
 	
 	[[deprecated]] static void BindAttributeToWidgetTree(UUserWidget* RootWidget, UMobaAttributeRegisterComponent* Source);
 	[[deprecated]] static void UnbindAttributeToWidgetTree(UUserWidget* RootWidget);
-	
 };
