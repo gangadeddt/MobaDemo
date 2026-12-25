@@ -11,7 +11,7 @@ enum class EMobaOrderType : uint8
 {
 	None,
 	MoveToLocation,
-	AttackTarget
+	MoveAndAttack
 };
 
 USTRUCT(BlueprintType)
@@ -39,8 +39,7 @@ class MOBADEMO_API UMobaOrderComponent : public UActorComponent
 
 public:
 	UMobaOrderComponent();
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
-	                           FActorComponentTickFunction* ThisTickFunction) override;
+	virtual void TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	
 	UFUNCTION(BlueprintCallable, Category = "Order")
 	void SetOrder(const EMobaOrderType& Type, AActor* Target, const FVector& Location);
@@ -48,15 +47,23 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Order")
 	void ClearOrder();
 	
+	UFUNCTION(BlueprintCallable, Category = "Order")
 	const FMobaOrder& GetOrder() const;
+	
+	void NotifyOnAttackConfirmed();
 	
 private:
 	FMobaOrder Order;
+	double NextAttackTime = 0.0;
+	double PendingAttackStart = 0.0;
+	double LastMoveSendTime = -1.0;
+	double LastChaseSendTime = -1.0;
 	
 	AMobaBaseCharacter* GetCharacter() const;
 	bool HasOrder() const;
 	void HandleOrder();
 	void MoveToLocation();
+	void MoveAndAttack();
 };
 
 

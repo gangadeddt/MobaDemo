@@ -36,4 +36,10 @@ public:
 	
 	[[deprecated]] static void BindAttributeToWidgetTree(UUserWidget* RootWidget, UMobaAttributeRegisterComponent* Source);
 	[[deprecated]] static void UnbindAttributeToWidgetTree(UUserWidget* RootWidget);
+	
+	UFUNCTION(BlueprintCallable, Category = "Utils")
+	static float GetAttackInterval(const AActor* Target);
+	
+	UFUNCTION(BlueprintCallable, Category = "Utils")
+	static bool IsAlive(const AActor* Target);
 };

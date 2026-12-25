@@ -143,3 +143,37 @@ void UMobaBlueprintFunctionLibrary::UnbindAttributeToWidgetTree(UUserWidget* Roo
 		Bindable->UnbindAttributeSource();
 	}
 }
+
+float UMobaBlueprintFunctionLibrary::GetAttackInterval(const AActor* Target)
+{
+	if (const IMobaBaseInterface* BaseInterface = Cast<IMobaBaseInterface>(Target))
+	{
+		const float AttackSpeed = BaseInterface->GetAttackSpeed();
+		
+		if (AttackSpeed <= 0.f)
+		{
+			UE_LOGFMT(
+				LogMoba,
+				Error,
+				"[UMobaBlueprintFunctionLibrary::GetAttackInterval] {0} 的攻击速度设置错误, AttackSpeed: {1}, 已回退至 1.0",
+				Target->GetName(),
+				AttackSpeed
+			);
+			return 1.f;
+		}
+		
+		return 1.f / FMath::Clamp(AttackSpeed, 0.1f, 2.5f);
+	}
+	
+	return 1.f;
+}
+
+bool UMobaBlueprintFunctionLibrary::IsAlive(const AActor* Target)
+{
+	if (const IMobaBaseInterface* TargetInterface = Cast<IMobaBaseInterface>(Target))
+	{
+		return TargetInterface->IsAlive();
+	}
+	
+	return false;
+}

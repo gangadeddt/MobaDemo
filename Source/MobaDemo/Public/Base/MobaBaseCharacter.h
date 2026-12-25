@@ -6,6 +6,9 @@
 #include "GameFramework/Character.h"
 #include "MobaBaseCharacter.generated.h"
 
+class UMobaBaseTargetingPort;
+class UMobaCombatCharacterLocomotionPort;
+class UMobaCombatComponent;
 class UMobaUnitInitComponent;
 class UMobaStartupComponent;
 class UMobaBaseWidgetComponent;
@@ -17,12 +20,16 @@ class UAttributeSet;
 class UGameplayAbility;
 
 UCLASS()
-class MOBADEMO_API AMobaBaseCharacter : public ACharacter, public IAbilitySystemInterface, public IMobaBaseInterface
+class MOBADEMO_API AMobaBaseCharacter : 
+	public ACharacter,
+	public IAbilitySystemInterface,
+	public IMobaBaseInterface
 {
 	GENERATED_BODY()
 
 public:
 	AMobaBaseCharacter();
+	virtual void BeginPlay() override;
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	virtual float GetRadius() const override;
 	virtual UMobaBaseAttributeSet* GetAttributeSet() const override;
@@ -30,9 +37,16 @@ public:
 	virtual float GetAttackRange() const override;
 	virtual UMobaAttributeRegisterComponent* GetRegisterComponent() override;
 	virtual void HandleOutOfHealth(AActor* Killer, AActor* Target) override;
+	virtual float GetAttackSpeed() const override;
+	virtual UMobaOrderComponent* GetOrderComponent() const override;
 	void SetOrder(const EMobaOrderType& Type, AActor* Target, const FVector& Location);
 	
+	UMobaCombatComponent* GetCombatComponent() const { return CombatComponent; }
+	UMobaCombatCharacterLocomotionPort* GetLocomotionPort() const { return CombatLocomotionPort; }
+	
 protected:
+	void InitActions();
+	
 	/** 已变更为组件实现
 	UPROPERTY(EditDefaultsOnly, Category = "Base|Abilities", meta = (DisplayName = "基础攻击"))
 	TSubclassOf<UGameplayAbility> BaseAttack;
@@ -69,4 +83,17 @@ protected:
 	
 	UPROPERTY(VisibleAnywhere, Category = "Moba Init Component")
 	TObjectPtr<UMobaUnitInitComponent> UnitInitComponent;
+	
+	// ~Start MobaCombatCore
+	
+	UPROPERTY(VisibleAnywhere, Category = "Mobat Combat Component")
+	TObjectPtr<UMobaCombatComponent> CombatComponent;
+	
+	UPROPERTY(VisibleAnywhere, Category = "Mobat Combat Port")
+	TObjectPtr<UMobaCombatCharacterLocomotionPort> CombatLocomotionPort;
+	
+	UPROPERTY(VisibleAnywhere, Category = "Mobat Combat Port")
+	TObjectPtr<UMobaBaseTargetingPort> TargetingPort;
+	
+	// ~End MobaCombatCore
 };

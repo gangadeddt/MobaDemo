@@ -1,13 +1,15 @@
 ﻿#include "Base/MobaBaseCharacter.h"
 
-#include "MobaDataSubsystem.h"
 #include "MobaUnitInitComponent.h"
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
+#include "Adapters/MobaCombatCharacterLocomotionPort.h"
 #include "Base/MobaOrderComponent.h"
 #include "Base/MobaAttributeRegisterComponent.h"
-#include "Base/MobaStartupComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/MobaBaseTargetingPort.h"
+#include "Components/MobaCombatComponent.h"
 #include "MobaDemo/LogDeclare.h"
+#include "Ports/MobaCombatActionPort.h"
 #include "Tags/AbilityTags.h"
 #include "UI/MobaBaseWidgetComponent.h"
 
@@ -28,6 +30,19 @@ AMobaBaseCharacter::AMobaBaseCharacter()
 	// StartupComponent = CreateDefaultSubobject<UMobaStartupComponent>("Startup Component");
 	
 	UnitInitComponent = CreateDefaultSubobject<UMobaUnitInitComponent>("Unit Init Component");
+	CombatComponent = CreateDefaultSubobject<UMobaCombatComponent>("Combat Component");
+	CombatLocomotionPort = CreateDefaultSubobject<UMobaCombatCharacterLocomotionPort>("Combat Locomotion Port");
+	TargetingPort = CreateDefaultSubobject<UMobaBaseTargetingPort>("Combat Targeting Port");
+}
+
+void AMobaBaseCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+	
+	if (CombatComponent)
+	{
+		CombatComponent->SetTargetingPort(TargetingPort);
+	}
 }
 
 UAbilitySystemComponent* AMobaBaseCharacter::GetAbilitySystemComponent() const
@@ -74,9 +89,53 @@ void AMobaBaseCharacter::HandleOutOfHealth(AActor* Killer, AActor* Target)
 	AbilitySystemComponent->TryActivateAbilitiesByTag(FGameplayTag(AbilityTags::Base::Death).GetSingleTagContainer());
 }
 
+float AMobaBaseCharacter::GetAttackSpeed() const
+{
+	return GetAttributeSet() ? GetAttributeSet()->GetAttackSpeed() : IMobaBaseInterface::GetAttackSpeed();
+}
+
+UMobaOrderComponent* AMobaBaseCharacter::GetOrderComponent() const
+{
+	return OrderComponent;
+}
+
 void AMobaBaseCharacter::SetOrder(const EMobaOrderType& Type, AActor* Target, const FVector& Location)
 {
 	OrderComponent->SetOrder(Type, Target, Location);
+}
+
+void AMobaBaseCharacter::InitActions()
+{
+	const UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
+	if (!ASC || !HasAuthority())
+	{
+		return;
+	}
+		
+	TArray<FGameplayAbilitySpecHandle> Handles;
+	ASC->GetAllAbilities(Handles);
+	UE_LOG(LogTemp, Warning, TEXT("[AMobaBaseCharacter::BeginPlay] Handles: %d"), Handles.Num());
+	for (const FGameplayAbilitySpecHandle& Handle : Handles)
+	{
+		const FGameplayAbilitySpec* Spec = ASC->FindAbilitySpecFromHandle(Handle);
+		if (!Spec)
+		{
+			continue;
+		}
+			
+		UGameplayAbility* Ability = Spec->GetPrimaryInstance();
+		if (!Ability)
+		{
+			continue;
+		}
+			
+		if (Cast<IMobaCombatPort_Action>(Ability))
+		{
+			CombatComponent->AddActionPort(Ability);
+		}
+	}
+	
+	CombatComponent->SetNormalAttackType(MobaCombatTags::Action::NormalAttack);
 }
 
 /** 仅测试用, 已迁移

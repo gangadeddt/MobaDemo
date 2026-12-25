@@ -23,6 +23,7 @@ public:
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, Speed);
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, SpeedRate);
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, AttackRange);
+	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, AttackSpeed);
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, Health);
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, MaxHealth);
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, Mana);
@@ -31,13 +32,16 @@ public:
 	ATTRIBUTE_ACCESSORS_BASIC(ThisClass, Defence);
 	
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_Speed)
-	FGameplayAttributeData Speed; // 移动速度
+	FGameplayAttributeData Speed;
 	
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_SpeedRate)
-	FGameplayAttributeData SpeedRate; // 速率
+	FGameplayAttributeData SpeedRate;
 	
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_AttackRange)
-	FGameplayAttributeData AttackRange; // 攻击范围
+	FGameplayAttributeData AttackRange;
+
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_AttackSpeed)
+	FGameplayAttributeData AttackSpeed;
 	
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_Health)
 	FGameplayAttributeData Health;
@@ -69,6 +73,9 @@ private:
 	
 	UFUNCTION()
 	void OnRep_AttackRange(const FGameplayAttributeData& OldValue);
+
+	UFUNCTION()
+	void OnRep_AttackSpeed(const FGameplayAttributeData& OldValue);
 	
 	UFUNCTION()
 	void OnRep_Health(const FGameplayAttributeData& OldValue);

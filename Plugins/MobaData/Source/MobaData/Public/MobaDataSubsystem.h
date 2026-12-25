@@ -7,6 +7,7 @@
 class UAbilitySystemComponent;
 struct FMobaUnitRow;
 struct FMobaDataConfig;
+
 /**
  * 数据管理子系统
  */
@@ -42,7 +43,7 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UCurveTable>> AttributeTables;
 	
-	TArray<FSoftObjectPath> RegisteredPaths; // 注册的路径
+	TArray<FSoftObjectPath> RegisteredPaths;
 	
-	bool bConfigured = false; // 是否已完成配置
+	bool bConfigured = false;
 };

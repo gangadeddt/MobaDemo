@@ -59,6 +59,7 @@ void AMobaHeroBase::PossessedBy(AController* NewController)
 	{
 		MobaPlayerState->Initialize(this);
 		UnitInitComponent->InitializeUnit();
+		InitActions();
 		AttributeRegisterComponent->EnsureInitialized();
 		BindEvents();
 	}

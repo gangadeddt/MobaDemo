@@ -4,6 +4,7 @@
 #include "GameFramework/PlayerController.h"
 #include "MobaPlayerController.generated.h"
 
+class UMobaCombatComponent;
 class AMobaCursorClickObject;
 class UNiagaraSystem;
 struct FInputActionValue;
@@ -32,7 +33,9 @@ protected:
 private:
 	void RightClick(const FInputActionValue&);
 	void Choose(const FInputActionValue&);
+	void Stop(const FInputActionValue&);
 	void SetHUDTarget(AActor* Target);
+	UMobaCombatComponent* GetCombatComponent() const;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Input|Contexts")
 	TArray<TObjectPtr<UInputMappingContext>> InputMappingContexts;
@@ -42,4 +45,7 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Input|Actions")
 	TObjectPtr<UInputAction> ChooseAction;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Input|Actions")
+	TObjectPtr<UInputAction> StopAction;
 };

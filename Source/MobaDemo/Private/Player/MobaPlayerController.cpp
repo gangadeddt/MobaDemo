@@ -1,16 +1,12 @@
 ﻿#include "MobaDemo/Public/Player/MobaPlayerController.h"
 
-#include "AbilitySystemBlueprintLibrary.h"
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
-#include "NiagaraFunctionLibrary.h"
-#include "Abilities/GameplayAbilityTypes.h"
 #include "Base/MobaBaseCharacter.h"
 #include "Base/MobaHeroBase.h"
-#include "Base/MobaOrderComponent.h"
+#include "Components/MobaCombatComponent.h"
 #include "Net/UnrealNetwork.h"
 
-#include "Tags/AbilityTags.h"
 #include "GameObjects/MobaCursorClickObject.h"
 #include "MobaDemo/LogDeclare.h"
 #include "Player/MobaHUD.h"
@@ -38,6 +34,7 @@ void AMobaPlayerController::SetupInputComponent()
 	
 	EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Started, this, &ThisClass::RightClick);
 	EnhancedInputComponent->BindAction(ChooseAction, ETriggerEvent::Started, this, &ThisClass::Choose);
+	EnhancedInputComponent->BindAction(StopAction, ETriggerEvent::Started, this, &ThisClass::Stop);
 }
 
 void AMobaPlayerController::BeginPlay()
@@ -59,12 +56,17 @@ void AMobaPlayerController::RightClick(const FInputActionValue&)
 		return;
 	}
 	
-	AMobaHeroBase* Hero = Cast<AMobaHeroBase>(GetCharacter());
+	UMobaCombatComponent* CombatComponent = GetCombatComponent();
+	if (!IsValid(CombatComponent))
+	{
+		return;
+	}
+	
 	if (AActor* Target = CacheHit.GetActor(); IsValid(Target) && Target != GetPawn())
 	{
 		if (Target->ActorHasTag("Enemy"))
 		{
-			Hero->SetOrder(EMobaOrderType::AttackTarget, Target, Target->GetActorLocation());
+			CombatComponent->RequestAttackTarget(Target);
 			SetHUDTarget(Target);
 			return;
 		}
@@ -74,13 +76,21 @@ void AMobaPlayerController::RightClick(const FInputActionValue&)
 	{
 		GetWorld()->SpawnActor<AMobaCursorClickObject>(CursorClickClass, CacheHit.Location, FRotator::ZeroRotator);
 	}
-	
-	Hero->SetOrder(EMobaOrderType::MoveToLocation, nullptr, CacheHit.Location);
+
+	CombatComponent->RequestMoveTo(CacheHit.Location);
 }
 
 void AMobaPlayerController::Choose(const FInputActionValue&)
 {
 	
+}
+
+void AMobaPlayerController::Stop(const FInputActionValue&)
+{
+	if (UMobaCombatComponent* CombatComponent = GetCombatComponent())
+	{
+		CombatComponent->RequestStop();	
+	}
 }
 
 void AMobaPlayerController::SetHUDTarget(AActor* Target)
@@ -89,4 +99,14 @@ void AMobaPlayerController::SetHUDTarget(AActor* Target)
 	if (!IsValid(MobaHUD)) return;
 	
 	MobaHUD->SetTarget(Target);
+}
+
+UMobaCombatComponent* AMobaPlayerController::GetCombatComponent() const
+{
+	if (const AMobaHeroBase* Hero = Cast<AMobaHeroBase>(GetCharacter()))
+	{
+		return Hero->GetCombatComponent();
+	}
+	
+	return nullptr;
 }

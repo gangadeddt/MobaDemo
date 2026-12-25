@@ -4,6 +4,7 @@
 #include "UObject/Interface.h"
 #include "MobaBaseInterface.generated.h"
 
+class UMobaOrderComponent;
 class UMobaBaseWidgetComponent;
 class UMobaAttributeRegisterComponent;
 class UMobaBaseAttributeSet;
@@ -21,22 +22,29 @@ class MOBADEMO_API IMobaBaseInterface
 public:
 	// 获取当前对象的半径
 	UFUNCTION(BlueprintCallable)
-	virtual float GetRadius() const = 0;
+	virtual float GetRadius() const { return 0.f; };
 	
 	// 获取属性集
 	UFUNCTION(BlueprintCallable)
-	virtual UMobaBaseAttributeSet* GetAttributeSet() const = 0;
+	virtual UMobaBaseAttributeSet* GetAttributeSet() const { return nullptr; };
 	
 	// 是否存活
 	UFUNCTION(BlueprintCallable)
-	virtual bool IsAlive() const = 0;
+	virtual bool IsAlive() const { return false; };
 	
 	// 获取攻击半径
 	UFUNCTION(BlueprintCallable)
-	virtual float GetAttackRange() const = 0;
+	virtual float GetAttackRange() const { return 0.f; };
 	
-	virtual UMobaAttributeRegisterComponent* GetRegisterComponent() = 0;
+	UFUNCTION(BlueprintCallable)
+	virtual UMobaAttributeRegisterComponent* GetRegisterComponent() { return nullptr; };
 	
 	UFUNCTION()
-	virtual void HandleOutOfHealth(AActor* Killer, AActor* Target) = 0;
+	virtual void HandleOutOfHealth(AActor* Killer, AActor* Target) {};
+	
+	UFUNCTION(BlueprintCallable)
+	virtual float GetAttackSpeed() const { return 0.1f; };
+	
+	UFUNCTION(BlueprintCallable)
+	virtual UMobaOrderComponent* GetOrderComponent() const { return nullptr; }
 };

@@ -10,6 +10,7 @@ namespace State
 
 namespace State::Gameplay
 {
-	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CanDoNothing);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(AttackWindup);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(AttackBackswing);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Death);
 }

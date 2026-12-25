@@ -1,5 +1,3 @@
-// Copyright Epic Games, Inc. All Rights Reserved.
-
 using UnrealBuildTool;
 
 public class MobaDemo : ModuleRules
@@ -21,8 +19,9 @@ public class MobaDemo : ModuleRules
 			"UMG",
 			"NetCore",
 			"Niagara",
+			"AssetRegistry",
 			"MobaData",
-			"AssetRegistry"
+			"MobaCombatCore",
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[]

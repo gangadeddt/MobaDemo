@@ -13,6 +13,7 @@ void UMobaBaseAttributeSet::GetLifetimeReplicatedProps(TArray<class FLifetimePro
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, Speed, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, SpeedRate, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, AttackRange, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, AttackSpeed, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, Health, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, MaxHealth, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, Mana, COND_None, REPNOTIFY_Always);
@@ -49,6 +50,10 @@ void UMobaBaseAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribu
 	else if (Attribute == GetMaxManaAttribute())
 	{
 		if (NewValue < 0.f) NewValue = 0.f;
+	}
+	else if (Attribute == GetAttackSpeedAttribute())
+	{
+		NewValue = FMath::Clamp(NewValue, 0.1f, 2.5f); // 攻速限制
 	}
 }
 
@@ -99,6 +104,11 @@ void UMobaBaseAttributeSet::OnRep_SpeedRate(const FGameplayAttributeData& OldVal
 void UMobaBaseAttributeSet::OnRep_AttackRange(const FGameplayAttributeData& OldValue)
 {
 	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, AttackRange, OldValue);
+}
+
+void UMobaBaseAttributeSet::OnRep_AttackSpeed(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, AttackSpeed, OldValue);
 }
 
 void UMobaBaseAttributeSet::OnRep_Health(const FGameplayAttributeData& OldValue)

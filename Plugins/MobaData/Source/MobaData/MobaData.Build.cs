@@ -1,24 +1,10 @@
-﻿// Copyright Epic Games, Inc. All Rights Reserved.
-
-using UnrealBuildTool;
+﻿using UnrealBuildTool;
 
 public class MobaData : ModuleRules
 {
 	public MobaData(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = ModuleRules.PCHUsageMode.UseExplicitOrSharedPCHs;
-		
-		PublicIncludePaths.AddRange(
-			new string[] {
-			}
-			);
-				
-		
-		PrivateIncludePaths.AddRange(
-			new string[] {
-			}
-			);
-			
 		
 		PublicDependencyModuleNames.AddRange(
 			new string[]
@@ -28,8 +14,7 @@ public class MobaData : ModuleRules
 				"GameplayTags",
 				"GameplayAbilities"
 			}
-			);
-			
+		);
 		
 		PrivateDependencyModuleNames.AddRange(
 			new string[]
@@ -38,14 +23,6 @@ public class MobaData : ModuleRules
 				"Slate",
 				"SlateCore",
 			}
-			);
-		
-		
-		DynamicallyLoadedModuleNames.AddRange(
-			new string[]
-			{
-				
-			}
-			);
+		);
 	}
 }

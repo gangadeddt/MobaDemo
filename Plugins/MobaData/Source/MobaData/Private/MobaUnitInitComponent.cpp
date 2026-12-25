@@ -51,13 +51,47 @@ bool UMobaUnitInitComponent::InitializeUnit()
 		return false;
 	}
 	
-	if (const UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetOwner()); IsValid(ASC))
+	if (UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetOwner()); IsValid(ASC))
 	{
 		for (UAttributeSet* Attributes : ASC->GetSpawnedAttributes())
 		{
 			if (IMobaUnitAttributeSetInit* Init = Cast<IMobaUnitAttributeSetInit>(Attributes))
 			{
 				Init->InitAfterDefault();
+			}
+		}
+		
+		if (const FMobaUnitRow* Row = UnitRow.GetRow<FMobaUnitRow>(TEXT("GrantAbilities")))
+		{
+			for (const FMobaAbilityEntry& Entry : Row->Abilities)
+			{
+				UClass* AbilityClass = Entry.AbilityClass.LoadSynchronous();
+				if (!IsValid(AbilityClass))
+				{
+					UE_LOGFMT(LogMobaData, Warning, "[InitializeUnit] AbilityID = {0} 未配置 AbilityClass", Entry.AbilityID.ToString());
+					continue;
+				}
+				
+				const FGameplayAbilitySpecHandle Handle = ASC->GiveAbility(
+					FGameplayAbilitySpec(
+						AbilityClass, 
+						FMath::Max(1, Entry.Level),
+						INDEX_NONE, 
+						GetOwner()
+						));
+				
+				if (!Handle.IsValid())
+				{
+					UE_LOGFMT(LogMobaData, Error, "[InitializeUnit] GiveAbility 失败: {0}", AbilityClass->GetName());
+					continue;
+				}
+				
+				UE_LOGFMT(LogMobaData, Display, "[InitializeUnit] 授予能力 {0} (Level={1}, Auto={2})", AbilityClass->GetName(), Entry.Level, Entry.bAutoActivate);
+				
+				if (Entry.bAutoActivate)
+				{
+					ASC->TryActivateAbility(Handle);
+				}
 			}
 		}
 	}

@@ -7,6 +7,7 @@
 #include "MobaDemo/LogDeclare.h"
 #include "Player/MobaPlayerState.h"
 #include "Tags/AbilityTags.h"
+#include "Tags/StateTags.h"
 #include "Utils/MobaBlueprintFunctionLibrary.h"
 
 UGA_BaseMove::UGA_BaseMove()
@@ -17,6 +18,10 @@ UGA_BaseMove::UGA_BaseMove()
 	bRetriggerInstancedAbility = true;
 	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::LocalPredicted;
 	NetSecurityPolicy = EGameplayAbilityNetSecurityPolicy::ClientOrServer;
+	
+	ActivationBlockedTags.AddTag(State::Gameplay::AttackBackswing);
+	ActivationBlockedTags.AddTag(State::Gameplay::Death);
+	CancelAbilitiesWithTag.AddTag(AbilityTags::Base::Attack);
 	
 	FAbilityTriggerData Triggers;
 	Triggers.TriggerTag = AbilityTags::Base::Move;

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
+#include "Abilities/GameplayAbility.h"
 #include "MobaDataTypes.generated.h"
 
 class UGameplayEffect;
@@ -16,6 +17,9 @@ struct MOBADATA_API FMobaAbilityEntry
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FGameplayTag AbilityID;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	TSoftClassPtr<UGameplayAbility> AbilityClass;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	int32 Level = 1;
@@ -35,7 +39,7 @@ struct MOBADATA_API FMobaUnitRow : public FTableRowBase
 	using Type_ID = int32; // 与下方 ID 类型保持一致, 方便后续更改
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (ClampMin = "1"))
-	int32 ID; // 唯一标识 ID
+	int32 ID = 1; // 唯一标识 ID
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FText DisplayName; // 局内展示的名称

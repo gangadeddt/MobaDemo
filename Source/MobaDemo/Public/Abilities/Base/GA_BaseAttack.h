@@ -19,6 +19,8 @@ protected:
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, 
 		const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 	
+	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled) override;
+	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Anim")
 	TObjectPtr<UAnimMontage> AttackMontage;
 	
@@ -27,7 +29,10 @@ protected:
 	
 private:
 	TWeakObjectPtr<AActor> Target;
+	float AnimRate = 1.f;
 	
 	UFUNCTION()
 	void OnAttackConfirm(FGameplayEventData Payload);
+	
+	bool HandleMontage();
 };
