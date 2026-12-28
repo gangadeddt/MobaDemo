@@ -9,6 +9,7 @@ FMobaCombatStateMachine::FMobaCombatStateMachine()
 	States.Emplace(MakeUnique<FMobaCombatState_Idle>());
 	States.Emplace(MakeUnique<FMobaCombatState_Locomotion>());
 	States.Emplace(MakeUnique<FMobaCombatState_Action>());
+	States.Emplace(MakeUnique<FMobaCombatState_Dead>());
 	
 	CurrentState = FindState(MobaCombatTags::State::Idle);
 	if (CurrentState)

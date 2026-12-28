@@ -17,7 +17,7 @@ class MOBACOMBATGAS_API UMobaCombatAbility_NormalAttack_Melee : public UMobaComb
 public:
 	UMobaCombatAbility_NormalAttack_Melee();
 	virtual FGameplayTag GetActionType() const override;
-	virtual EMobaCombatStartResult_Action StartAction(const FMobaCombatRequest_Action& Request) override;
+	virtual EMobaCombatStartActionResult_Action StartAction(const FMobaCombatRequest_Action& Request) override;
 	
 	UPROPERTY(BlueprintAssignable)
 	FOnAttackConfirm OnAttackConfirm;
@@ -29,12 +29,12 @@ protected:
 	virtual void TriggerAbility() override;
 	virtual void Recovery() override;
 	virtual void ExitAbility(bool bCanceled) override;
+	virtual FMobaCombatEvent_Action MakeEvent() const override;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Combat|Ability")
 	TObjectPtr<UAnimMontage> AttackMontage;
 	
 private:
-	FMobaCombatEvent_Action MakeEvent() const;
 	
 	UFUNCTION()
 	void HandleAttackConform(FGameplayEventData Payload);

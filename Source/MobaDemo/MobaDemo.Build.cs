@@ -20,13 +20,14 @@ public class MobaDemo : ModuleRules
 			"NetCore",
 			"Niagara",
 			"AssetRegistry",
-			"MobaData",
-			"MobaCombatCore",
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
-			"CombatLog"
+			"CombatLog",
+			"MobaData",
+			"MobaCombatCore",
+			"MobaCombatGAS"
 		});
 
 	}

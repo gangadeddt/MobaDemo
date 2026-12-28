@@ -7,8 +7,8 @@
 
 struct FGameplayTag;
 class UGameplayAbility;
-class UMobaHeroAbilitySystemComponent;
 class UMobaBaseAttributeSet;
+class UAbilitySystemComponent;
 
 UCLASS()
 class MOBADEMO_API AMobaPlayerState : public APlayerState, public IAbilitySystemInterface
@@ -31,7 +31,7 @@ public:
 	
 private:
 	UPROPERTY(VisibleAnywhere, Category = "Player")
-	TObjectPtr<UMobaHeroAbilitySystemComponent> AbilitySystemComponent;
+	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
 	
 	UPROPERTY()
 	TObjectPtr<UMobaBaseAttributeSet> AttributeSet;

@@ -42,12 +42,31 @@ public:
 	void AddActionPort(TScriptInterface<IMobaCombatPort_Action> Action);
 	
 	// 设置普通攻击的行为类型, 请确保在添加对应的行为后再执行此操作
-	void SetNormalAttackType(const FGameplayTag& Type);
+	void SetNormalAttackActionType(const FGameplayTag& Type);
+	
+	// 设置死亡行为的类型
+	void SetDeathActionType(const FGameplayTag& Type);
 	
 	// ~Start 封装好的操作 外部如无特定实现选择这些就 ok
+	
+	// 移动到 Location
+	
 	void RequestMoveTo(const FVector& Location);
+	
+	// 立即停止当前行为
 	void RequestStop();
+	
+	// 移动到自身攻击范围内再进行攻击
 	void RequestAttackTarget(AActor* Target);
+	
+	// 死亡
+	void RequestDeath();
+	
+	//重生
+	void RequestRevival();
+	
+	void FaceActionTarget(const AActor* Target);
+	
 	// ~End 封装好的操作
 	
 	static constexpr float DefaultMoveAcceptanceRadius = 5.f; // 抵达目标点所允许的容差
@@ -56,7 +75,7 @@ public:
 	
 private:
 	// 计算判断下一个状态并进行变换
-	void EvaluatePlannedTransition(const FMobaCombatEvent_Locomotion* Event);
+	void EvaluatePlannedTransition(FMobaCombatEvent_Locomotion* Event);
 	
 	// ~Start RPC
 	
@@ -68,6 +87,12 @@ private:
 	
 	UFUNCTION(Server, Reliable)
 	void Server_RequestAttack(AActor* Target);
+	
+	UFUNCTION(Server, Reliable)
+	void Server_RequestDeath();
+	
+	UFUNCTION(Server, Reliable)
+	void Server_RequestRevival();
 	
 	UFUNCTION(Client, Reliable)
 	void Client_StartPredictedMove(const FVector& Location, float AcceptanceRadius, float WaypointRadius = 15.f);
@@ -82,15 +107,30 @@ private:
 	void SubmitMoveToOnAuthority(const FVector& Location);
 	void SubmitStopOnAuthority();
 	void SubmitAttackOnAuthority(AActor* Target);
+	void SubmitDeathOnAuthority();
+	void SubmitRevivalOnAuthority();
 	
 	// ~End Private Implementation
 	
-	// Utils
+	// ~Start Utils
+	
 	void CacheLocation();
 	void HandleStateMachineEventCallback(const FMobaCombatEvent_Locomotion& Event);
-	void TryActiveNormalAttack(const FMobaCombatRequest_Action& Request);
+	EMobaCombatStartActionResult_Action TryActiveAction(const FMobaCombatRequest_Action& Request);
 	void BindNormalAttackEvent();
-	void HandleAction_EventNormalAttack(const FMobaCombatEvent_Action& Event);
+	void TryCancelActiveAction();
+	
+	UFUNCTION(Client, Reliable)
+	void Client_ApplyActionFacing(FRotator Facing);
+	
+	// ~End Utils
+	
+	// ~Start Event Handle
+	
+	void HandleEvent_Action(const FMobaCombatEvent_Action& Event);
+	void HandleEvent_Locomotion(const FMobaCombatEvent_Locomotion& Event);
+	
+	// ~End Event Handle
 	
 	FMobaCombatStateMachine StateMachine;
 	FMobaCombatIntentStore IntentStore;
@@ -99,8 +139,11 @@ private:
 	
 	UPROPERTY()
 	TMap<FGameplayTag, TScriptInterface<IMobaCombatPort_Action>> ActionMap;
-	
-	FGameplayTag NormalAttackType;
+	FGameplayTag NormalAttackActionType; // 普通攻击行为类型
+	FGameplayTag DeathActionType; // 死亡行为类型
+	bool bPendingActionEvaluation = false;
+	TWeakInterfacePtr<IMobaCombatPort_Action> ActiveActionPort;
+	FGameplayTag ActiveActionType;
 	
 	float AccumulativeTime = 0.f; // 更新攻击目标信息的累计时间
 	FVector CachedTargetLocation = FVector::ZeroVector; // 缓存的目标位置地点

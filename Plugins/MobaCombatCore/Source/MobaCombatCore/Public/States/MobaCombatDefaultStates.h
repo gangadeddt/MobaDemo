@@ -34,3 +34,11 @@ public:
 	virtual void Enter(FMobaCombatStateMachine& StateMachine, const FMobaCombatStateTransitionRequest& Request) override;
 	virtual void Exit(FMobaCombatStateMachine& StateMachine) override;
 };
+
+class MOBACOMBATCORE_API FMobaCombatState_Dead final : public FMobaCombatState
+{
+public:
+	virtual FGameplayTag GetStateTag() const override;
+	virtual void Enter(FMobaCombatStateMachine& StateMachine, const FMobaCombatStateTransitionRequest& Request) override;
+	virtual void Exit(FMobaCombatStateMachine& StateMachine) override;
+};

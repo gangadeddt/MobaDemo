@@ -1,13 +1,11 @@
 ﻿#include "MobaDemo/Public/Player/MobaPlayerState.h"
 
-#include "Abilities/MobaHeroAbilitySystemComponent.h"
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
-#include "MobaDemo/LogDeclare.h"
 
 AMobaPlayerState::AMobaPlayerState()
 {
 	SetNetUpdateFrequency(100.f);
-	AbilitySystemComponent = CreateDefaultSubobject<UMobaHeroAbilitySystemComponent>("ASC");
+	AbilitySystemComponent = CreateDefaultSubobject<UAbilitySystemComponent>("ASC");
 	AbilitySystemComponent->SetIsReplicated(true);
 	AbilitySystemComponent->SetReplicationMode(EGameplayEffectReplicationMode::Mixed);
 	

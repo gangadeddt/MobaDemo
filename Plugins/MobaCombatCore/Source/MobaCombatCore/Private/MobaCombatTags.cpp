@@ -16,12 +16,16 @@ namespace MobaCombatTags::Command
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Attack, "Combat.Command.Attack", "Attack command");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cast, "Combat.Command.Cast", "One-shot cast command");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Stop, "Combat.Command.Stop", "Stop command");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Dead, "Combat.Command.Dead", "Dead command");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Revive, "Combat.Command.Revive", "Revive command");
 }
 
 namespace MobaCombatTags::Intent
 {
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(MoveToLocation, "Combat.Intent.MoveToLocation", "持续移动");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(AttackTarget, "Combat.Intent.AttackTarget", "持续攻击 Persistent Attack!!!");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(ToDeath, "Combat.Intent.ToDeath", "死亡");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Revive, "Combat.Intent.Revive", "复活");
 }
 
 namespace MobaCombatTags::State
@@ -38,10 +42,7 @@ namespace MobaCombatTags::Reason
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InvalidCommand, "Combat.Reason.InvalidCommand", "Command is not valid");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(NotAuthority, "Combat.Reason.NotAuthority", "Command submitted on non-authority");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InvalidTarget, "Combat.Reason.InvalidTarget", "Target is invalid");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InvalidCommandInCurrentState, "Combat.Reason.InvalidCommandInCurrentState", "Command is not valid in current state");
 }
 
-namespace MobaCombatTags::Action
-{
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(NormalAttack, "Combat.Action.NormalAttack", "Normal attack action");
-}
 

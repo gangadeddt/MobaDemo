@@ -7,7 +7,7 @@
 
 class IMobaCombatPort_Action;
 
-enum class EMobaCombatStartResult_Action
+enum class EMobaCombatStartActionResult_Action
 {
 	Accepted,
 	Blocked,
@@ -57,6 +57,7 @@ class MOBACOMBATCORE_API IMobaCombatPort_Action
 public:
 	virtual EMobaCombatActionState GetCurrentState() const = 0;
 	virtual FGameplayTag GetActionType() const = 0;
-	virtual EMobaCombatStartResult_Action StartAction(const FMobaCombatRequest_Action& Request) = 0;
+	virtual EMobaCombatStartActionResult_Action StartAction(const FMobaCombatRequest_Action& Request) = 0;
+	virtual void CancelAction() = 0;
 	virtual void SetEventCallback(const FMobaCombatEventCallback_Action& Callback) = 0;
 };

@@ -18,5 +18,7 @@ struct MOBACOMBATCORE_API FMobaCombatIntent
 	// ~Start 默认意图的工厂函数
 	static FMobaCombatIntent MoveToLocation(const FVector& InLocation);
 	static FMobaCombatIntent AttackTarget(AActor* InTarget);
+	static FMobaCombatIntent ToDeath();
+	static FMobaCombatIntent Revive();
 	// ~End 默认意图的工厂函数
 };

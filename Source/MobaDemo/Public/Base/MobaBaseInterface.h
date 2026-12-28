@@ -4,7 +4,6 @@
 #include "UObject/Interface.h"
 #include "MobaBaseInterface.generated.h"
 
-class UMobaOrderComponent;
 class UMobaBaseWidgetComponent;
 class UMobaAttributeRegisterComponent;
 class UMobaBaseAttributeSet;
@@ -44,7 +43,4 @@ public:
 	
 	UFUNCTION(BlueprintCallable)
 	virtual float GetAttackSpeed() const { return 0.1f; };
-	
-	UFUNCTION(BlueprintCallable)
-	virtual UMobaOrderComponent* GetOrderComponent() const { return nullptr; }
 };

@@ -1,8 +1,9 @@
-﻿#include "AbilityTags.h"
+﻿#include "ActionTags.h"
 
-namespace MobaCombatTags::Ability
+namespace MobaCombatTags::Action
 {
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(NormalAttack, "Combat.Ability.NormalAttack", "normal attack")
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(ToDeath, "Combat.Ability.ToDeath", "ToDeath")
 }
 
 namespace MobaCombatTags::Events

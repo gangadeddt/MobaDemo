@@ -5,14 +5,11 @@
 #include "Base/MobaAttributeBindable.h"
 #include "Base/MobaAttributeRegisterComponent.h"
 #include "Base/MobaBaseCharacter.h"
-#include "Base/MobaHeroBase.h"
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Widget.h"
 #include "MobaDemo/LogDeclare.h"
-#include "Player/MobaPlayerController.h"
-#include "Player/MobaPlayerState.h"
-#include "Tags/AbilityTags.h"
+#include "Tags/SetByCallerTags.h"
 
 void UMobaBlueprintFunctionLibrary::RotateActorFaceToTarget(AActor* SourceActor, const FVector& TargetLocation)
 {
@@ -31,43 +28,6 @@ void UMobaBlueprintFunctionLibrary::ActivateAbilityByTag(AActor* Owner, const FG
 		return;
 	}
 	AbilitySystemComponent->TryActivateAbilitiesByTag(Tag.GetSingleTagContainer());
-}
-
-void UMobaBlueprintFunctionLibrary::MoveAndAttack(AMobaBaseCharacter* AbilityOwner, AActor* TargetActor, FVector& Location,  bool bDrawDebug)
-{
-	if (!IsValid(AbilityOwner) || !IsValid(TargetActor)) return;
-	
-	const UMobaBaseAttributeSet* AttributeSet = AbilityOwner->GetAttributeSet();
-	if (!IsValid(AttributeSet)) return;
-	
-	float TargetRadius = 0.f;
-	if (const IMobaBaseInterface* MobaBaseInterface = Cast<IMobaBaseInterface>(TargetActor))
-	{
-		TargetRadius = MobaBaseInterface->GetRadius();
-	}
-	
-	const float AttackRange = AttributeSet->GetAttackRange();
-	
-	if (bDrawDebug)
-	{
-		DrawDebugSphere(AbilityOwner->GetWorld(), AbilityOwner->GetActorLocation(), AttackRange, 16, FColor::Blue, false, 3.f);
-	}
-	
-	FVector V = TargetActor->GetActorLocation() - AbilityOwner->GetActorLocation();
-	V.Z = 0;
-	const FVector Direction = V.GetSafeNormal();
-	
-	if (const float Distance = V.Size2D() - TargetRadius; Distance > AttackRange) // 只需要能接触到碰撞体积即可
-	{
-		UE_LOGFMT(LogMobaAbilities, Warning, "[FUnc] Dis: {0}", Distance);
-		Location = AbilityOwner->GetActorLocation() + Distance * Direction;
-		UE_LOG(LogMobaAbilities, Warning, TEXT("Move"));
-		ActivateAbilityByTag(AbilityOwner, AbilityTags::Base::Move);
-		return;
-	}
-	
-	UE_LOG(LogMobaAbilities, Warning, TEXT("Attack"));
-	ActivateAbilityByTag(AbilityOwner, AbilityTags::Base::Attack);
 }
 
 float UMobaBlueprintFunctionLibrary::GetEdgeDistance(const AMobaBaseCharacter* StartActor, const AActor* EndActor)
@@ -107,43 +67,6 @@ TOptional<float> UMobaBlueprintFunctionLibrary::CalculateBaseAttackDamage(AActor
 	return FMath::Clamp(InstigatorAttack - TargetDefence, 0.f, InstigatorAttack);
 }
 
-void UMobaBlueprintFunctionLibrary::BindAttributeToWidgetTree(UUserWidget* RootWidget,
-	UMobaAttributeRegisterComponent* Source)
-{
-	if (!IsValid(RootWidget) || !IsValid(Source)) return;
-	
-	if (IMobaAttributeBindable* Bindable = Cast<IMobaAttributeBindable>(RootWidget))
-	{
-		Bindable->BindAttributeSource(Source);
-	}
-	
-	RootWidget->WidgetTree->ForEachWidgetAndDescendants([Source] (UWidget* Child)
-	{
-		if (IMobaAttributeBindable* Bindable = Cast<IMobaAttributeBindable>(Child))
-		{
-			Bindable->BindAttributeSource(Source);
-		}
-	});
-}
-
-void UMobaBlueprintFunctionLibrary::UnbindAttributeToWidgetTree(UUserWidget* RootWidget)
-{
-	if (!IsValid(RootWidget)) return;
-	
-	RootWidget->WidgetTree->ForEachWidgetAndDescendants([] (UWidget* Child)
-	{
-		if (IMobaAttributeBindable* Bindable = Cast<IMobaAttributeBindable>(Child))
-		{
-			Bindable->UnbindAttributeSource();
-		}
-	});
-	
-	if (IMobaAttributeBindable* Bindable = Cast<IMobaAttributeBindable>(RootWidget))
-	{
-		Bindable->UnbindAttributeSource();
-	}
-}
-
 float UMobaBlueprintFunctionLibrary::GetAttackInterval(const AActor* Target)
 {
 	if (const IMobaBaseInterface* BaseInterface = Cast<IMobaBaseInterface>(Target))
@@ -176,4 +99,46 @@ bool UMobaBlueprintFunctionLibrary::IsAlive(const AActor* Target)
 	}
 	
 	return false;
+}
+
+bool UMobaBlueprintFunctionLibrary::ApplyDamage_Base(
+	AActor* Instigator, 
+	AActor* Target,
+	const TSubclassOf<UGameplayEffect> GE,
+	int32 Level)
+{
+	if (!IsValid(Instigator) || !IsValid(Target) || !GE)
+	{
+		return false;
+	}
+	
+	const IMobaBaseInterface* TargetInterface = Cast<IMobaBaseInterface>(Target);
+	if (!TargetInterface || !TargetInterface->IsAlive())
+	{
+		return false;
+	}
+	
+	const UAbilitySystemComponent* InstigatorASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Instigator);
+	UAbilitySystemComponent* TargetASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Target);
+	if (!IsValid(InstigatorASC) || !IsValid(TargetASC))
+	{
+		return false;
+	}
+	
+	const FGameplayEffectSpecHandle SpecHandle = InstigatorASC->MakeOutgoingSpec(GE, Level, InstigatorASC->MakeEffectContext());
+	if (!SpecHandle.IsValid())
+	{
+		return false;
+	}
+	
+	TOptional<float> Damage = CalculateBaseAttackDamage(Instigator, Target);
+	if (!Damage.IsSet())
+	{
+		return false;
+	}
+	
+	SpecHandle.Data->SetSetByCallerMagnitude(SetByCallerTags::ApplyDamage, -Damage.GetValue());
+	TargetASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
+	
+	return true;
 }

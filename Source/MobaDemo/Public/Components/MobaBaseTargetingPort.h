@@ -16,5 +16,4 @@ public:
 	UMobaBaseTargetingPort();
 
 	virtual FMobaCombatReachResult QueryBasicAttackReach(AActor* Target) const override;
-	virtual void AttackWhenReached(AActor* Target) const override;
 };

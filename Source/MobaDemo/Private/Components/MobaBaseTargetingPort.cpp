@@ -1,11 +1,6 @@
 ﻿#include "Components/MobaBaseTargetingPort.h"
 
-#include "AbilitySystemBlueprintLibrary.h"
-#include "AbilitySystemComponent.h"
-#include "Abilities/GameplayAbilityTypes.h"
 #include "Base/MobaBaseCharacter.h"
-#include "MobaDemo/LogDeclare.h"
-#include "Tags/AbilityTags.h"
 
 UMobaBaseTargetingPort::UMobaBaseTargetingPort()
 {
@@ -45,22 +40,3 @@ FMobaCombatReachResult UMobaBaseTargetingPort::QueryBasicAttackReach(AActor* Tar
 	
 	return Result;
 }
-
-void UMobaBaseTargetingPort::AttackWhenReached(AActor* Target) const
-{
-	UE_LOG(LogTemp, Warning, TEXT("[UMobaBaseTargetingPort::AttackWhenReached] In"));
-	const AMobaBaseCharacter* BaseCharacter = Cast<AMobaBaseCharacter>(GetOwner());
-	const IMobaBaseInterface* BaseInterface = Cast<IMobaBaseInterface>(Target);
-	if (!BaseCharacter || !BaseCharacter->IsAlive() || !BaseInterface || !BaseInterface->IsAlive())
-	{
-		UE_LOGFMT(LogMoba, Warning, "[UMobaBaseTargetingPort::AttackWhenReached] Owner: {0}, Target: {1}",
-			BaseCharacter == nullptr, BaseInterface == nullptr);
-		return;
-	}
-	
-	UE_LOG(LogTemp, Warning, TEXT("[UMobaBaseTargetingPort::AttackWhenReached] Try Active Attack"));
-	FGameplayEventData Payload;
-	Payload.OptionalObject = Target;
-	UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(GetOwner(), AbilityTags::Base::Attack, Payload);
-}
-

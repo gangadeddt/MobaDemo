@@ -16,9 +16,17 @@ FGameplayTag UMobaCombatAbility_Base::GetActionType() const
 	return MobaCombatTags::None;
 }
 
-EMobaCombatStartResult_Action UMobaCombatAbility_Base::StartAction(const FMobaCombatRequest_Action& Request)
+EMobaCombatStartActionResult_Action UMobaCombatAbility_Base::StartAction(const FMobaCombatRequest_Action& Request)
 {
-	return EMobaCombatStartResult_Action::Rejected;
+	return EMobaCombatStartActionResult_Action::Rejected;
+}
+
+void UMobaCombatAbility_Base::CancelAction()
+{
+	if (IsActive())
+	{
+		K2_CancelAbility();
+	}
 }
 
 void UMobaCombatAbility_Base::SetEventCallback(const FMobaCombatEventCallback_Action& Callback)
@@ -78,6 +86,15 @@ void UMobaCombatAbility_Base::ExitAbility(bool bCanceled)
 	CurrentState = EMobaCombatActionState::End;
 }
 
+FMobaCombatEvent_Action UMobaCombatAbility_Base::MakeEvent() const
+{
+	FMobaCombatEvent_Action Event;
+	Event.ActionType = GetActionType();
+	Event.ActionState = GetCurrentState();
+	
+	return Event;
+}
+
 void UMobaCombatAbility_Base::TriggerCallback(const FMobaCombatEvent_Action& Event) const
 {
 	for (const auto& Callback : Callbacks)
@@ -85,4 +102,5 @@ void UMobaCombatAbility_Base::TriggerCallback(const FMobaCombatEvent_Action& Eve
 		Callback(Event);
 	}
 }
+
 

@@ -16,5 +16,7 @@ struct MOBACOMBATCORE_API FMobaCombatCommand
 	static FMobaCombatCommand MoveTo(const FVector& InLocation, uint32 InClientSequence = 0);
 	static FMobaCombatCommand Stop();
 	static FMobaCombatCommand Attack(AActor* InTarget, uint32 InClientSequence = 0);
+	static FMobaCombatCommand Death();
+	static FMobaCombatCommand Revive();
 	// ~end 默认命令的工厂函数
 };

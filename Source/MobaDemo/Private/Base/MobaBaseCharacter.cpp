@@ -1,16 +1,15 @@
 ﻿#include "Base/MobaBaseCharacter.h"
 
+#include "ActionTags.h"
 #include "MobaUnitInitComponent.h"
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
 #include "Adapters/MobaCombatCharacterLocomotionPort.h"
-#include "Base/MobaOrderComponent.h"
 #include "Base/MobaAttributeRegisterComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/MobaBaseTargetingPort.h"
 #include "Components/MobaCombatComponent.h"
 #include "MobaDemo/LogDeclare.h"
 #include "Ports/MobaCombatActionPort.h"
-#include "Tags/AbilityTags.h"
 #include "UI/MobaBaseWidgetComponent.h"
 
 AMobaBaseCharacter::AMobaBaseCharacter()
@@ -18,8 +17,6 @@ AMobaBaseCharacter::AMobaBaseCharacter()
 	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
 	SetReplicatingMovement(true);
-	
-	OrderComponent = CreateDefaultSubobject<UMobaOrderComponent>("Order Component");
 	
 	AttributeRegisterComponent = CreateDefaultSubobject<UMobaAttributeRegisterComponent>("Register Component");
 	
@@ -83,25 +80,17 @@ void AMobaBaseCharacter::HandleOutOfHealth(AActor* Killer, AActor* Target)
 {
 	UE_LOGFMT(LogMobaAbilities, Warning, "{0} 被 {1} 击杀", Target->GetName(), Killer->GetName());
 	
-	UAbilitySystemComponent* AbilitySystemComponent = GetAbilitySystemComponent();
-	if (!IsValid(AbilitySystemComponent)) return;
+	if (!HasAuthority())
+	{
+		return;
+	}
 	
-	AbilitySystemComponent->TryActivateAbilitiesByTag(FGameplayTag(AbilityTags::Base::Death).GetSingleTagContainer());
+	CombatComponent->RequestDeath();
 }
 
 float AMobaBaseCharacter::GetAttackSpeed() const
 {
 	return GetAttributeSet() ? GetAttributeSet()->GetAttackSpeed() : IMobaBaseInterface::GetAttackSpeed();
-}
-
-UMobaOrderComponent* AMobaBaseCharacter::GetOrderComponent() const
-{
-	return OrderComponent;
-}
-
-void AMobaBaseCharacter::SetOrder(const EMobaOrderType& Type, AActor* Target, const FVector& Location)
-{
-	OrderComponent->SetOrder(Type, Target, Location);
 }
 
 void AMobaBaseCharacter::InitActions()
@@ -135,38 +124,7 @@ void AMobaBaseCharacter::InitActions()
 		}
 	}
 	
-	CombatComponent->SetNormalAttackType(MobaCombatTags::Action::NormalAttack);
+	CombatComponent->SetNormalAttackActionType(MobaCombatTags::Action::NormalAttack);
+	CombatComponent->SetDeathActionType(MobaCombatTags::Action::ToDeath);
 }
 
-/** 仅测试用, 已迁移
-bool AMobaBaseCharacter::InitUnitData()
-{
-	UMobaDataSubsystem* MobaDataSubsystem = GetGameInstance()->GetSubsystem<UMobaDataSubsystem>();
-	
-	if (!IsValid(MobaDataSubsystem))
-	{
-		UE_LOG(LogMoba, Error, TEXT("[AMobaBaseCharacter::InitUnitData] 获取 MobaDataSubsystem 失败"));
-		return false;
-	}
-	
-	const auto& RowHandle = MobaDataSubsystem->FindUnitRow(ID);
-	if (!RowHandle.IsSet())
-	{
-		UE_LOGFMT(LogMoba, Error, "[AMobaBaseCharacter::InitUnitData] 获取 ID = {0} 数据失败", ID);
-		return false;
-	}
-	
-	UnitRow = RowHandle.GetValue();
-	const bool Res = MobaDataSubsystem->InitUnit(this, UnitRow, InitLevel);
-	
-	if (!Res)
-	{
-		UE_LOG(LogMoba, Error, TEXT("[AMobaBaseCharacter::InitUnitData] 初始化单位失败"));
-	}
-	
-	GetAttributeSet()->SetHealth(GetAttributeSet()->GetMaxHealth());
-	GetAttributeSet()->SetMana(GetAttributeSet()->GetMaxMana());
-	
-	return Res;
-}
-*/

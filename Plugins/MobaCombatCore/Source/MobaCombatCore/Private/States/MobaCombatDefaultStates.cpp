@@ -73,3 +73,23 @@ void FMobaCombatState_Action::Exit(FMobaCombatStateMachine& StateMachine)
 {
 	
 }
+
+// =================== Dead State ===================
+
+FGameplayTag FMobaCombatState_Dead::GetStateTag() const
+{
+	return MobaCombatTags::State::Dead;
+}
+
+void FMobaCombatState_Dead::Enter(FMobaCombatStateMachine& StateMachine, const FMobaCombatStateTransitionRequest& Request)
+{
+	if (IMobaCombatPort_Locomotion* Port = StateMachine.GetLocomotionPort())
+	{
+		Port->StopMove();
+	}
+}
+
+void FMobaCombatState_Dead::Exit(FMobaCombatStateMachine& StateMachine)
+{
+	
+}

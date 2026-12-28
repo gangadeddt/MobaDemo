@@ -53,6 +53,12 @@ void UMobaCombatComponent::TickComponent(float DeltaTime, enum ELevelTick TickTy
 		return;
 	}
 	
+	if (bPendingActionEvaluation)
+	{
+		bPendingActionEvaluation = false;
+		EvaluatePlannedTransition(nullptr);
+	}
+	
 	if (StateMachine.GetCurrentStateTag() == MobaCombatTags::State::Action)
 	{
 		AccumulativeTime = 0.f;
@@ -95,6 +101,12 @@ FMobaCombatSubmitResult UMobaCombatComponent::SubmitCommandWithAuthority(const F
 		return FMobaCombatSubmitResult::MakeRejected(MobaCombatTags::Reason::NotAuthority);
 	}
 	
+	if (StateMachine.GetCurrentStateTag() == MobaCombatTags::State::Dead &&
+		Command.Type != MobaCombatTags::Command::Revive)
+	{
+		return FMobaCombatSubmitResult::MakeRejected(MobaCombatTags::Reason::InvalidCommandInCurrentState);
+	}
+	
 	if (Command.Type == MobaCombatTags::Command::Move)
 	{
 		if (Command.Location.ContainsNaN())
@@ -127,6 +139,25 @@ FMobaCombatSubmitResult UMobaCombatComponent::SubmitCommandWithAuthority(const F
 		}
 		
 		return FMobaCombatSubmitResult::MakeRejected(MobaCombatTags::Reason::InvalidTarget);
+	}
+	
+	if (Command.Type == MobaCombatTags::Command::Dead)
+	{
+		IntentStore.SetIntent(FMobaCombatIntent::ToDeath());
+		EvaluatePlannedTransition(nullptr);
+		FMobaCombatRequest_Action DeathRequest;
+		DeathRequest.ActionType = DeathActionType;
+		DeathRequest.Instigator = GetOwner();
+		DeathRequest.Target = GetOwner();
+		TryActiveAction(DeathRequest);
+		return FMobaCombatSubmitResult::MakeAccepted();
+	}
+	
+	if (Command.Type == MobaCombatTags::Command::Revive)
+	{
+		IntentStore.SetIntent(FMobaCombatIntent::Revive());
+		EvaluatePlannedTransition(nullptr);
+		return FMobaCombatSubmitResult::MakeAccepted();
 	}
 	
 	return FMobaCombatSubmitResult::MakeRejected(MobaCombatTags::Reason::InvalidCommand);
@@ -169,16 +200,26 @@ void UMobaCombatComponent::AddActionPort(TScriptInterface<IMobaCombatPort_Action
 	ActionMap.Emplace(Action->GetActionType(), Action);
 }
 
-void UMobaCombatComponent::SetNormalAttackType(const FGameplayTag& Type)
+void UMobaCombatComponent::SetNormalAttackActionType(const FGameplayTag& Type)
 {
 	if (!CombatTagIsValid(Type))
 	{
 		return;
 	}
 	
-	NormalAttackType = Type;
+	NormalAttackActionType = Type;
 	
 	BindNormalAttackEvent();
+}
+
+void UMobaCombatComponent::SetDeathActionType(const FGameplayTag& Type)
+{
+	if (!CombatTagIsValid(Type))
+	{
+		return;
+	}
+	
+	DeathActionType = Type;
 }
 
 void UMobaCombatComponent::RequestMoveTo(const FVector& Location)
@@ -241,13 +282,56 @@ void UMobaCombatComponent::RequestAttackTarget(AActor* Target)
 	}
 }
 
-void UMobaCombatComponent::EvaluatePlannedTransition(const FMobaCombatEvent_Locomotion* Event)
+void UMobaCombatComponent::RequestDeath()
 {
-	const auto& [DesiredState, MoveDestination, bHasMoveDestination] = Planner.DecideNextState(
-		StateMachine.GetCurrentStateTag(), 
-		IntentStore, 
-		Event, 
-		TargetingPort);
+	if (!GetOwner())
+	{
+		return;
+	}
+	
+	if (GetOwner()->HasAuthority())
+	{
+		SubmitDeathOnAuthority();
+		return;
+	}
+	
+	if (const APawn* Pawn = Cast<APawn>(GetOwner()); 
+		Pawn && Pawn->IsLocallyControlled())
+	{
+		Server_RequestDeath();
+	}
+}
+
+void UMobaCombatComponent::RequestRevival()
+{
+	if (!GetOwner())
+	{
+		return;
+	}
+	
+	if (GetOwner()->HasAuthority())
+	{
+		
+		return;
+	}
+	
+	if (const APawn* Pawn = Cast<APawn>(GetOwner()); 
+		Pawn && Pawn->IsLocallyControlled())
+	{
+		Server_RequestRevival();
+	}
+}
+
+void UMobaCombatComponent::EvaluatePlannedTransition(FMobaCombatEvent_Locomotion* Event)
+{
+	FMobaCombatPlanPreInfo PreInfo;
+	PreInfo.CurrentStateTag = StateMachine.GetCurrentStateTag();
+	PreInfo.IntentStore = &IntentStore;
+	PreInfo.LocomotionEvent = Event;
+	PreInfo.TargetingPort = TargetingPort;
+	
+	const auto& [DesiredState, MoveDestination, bHasMoveDestination] = 
+		Planner.DecideNextState(PreInfo);
 	
 	if (!CombatTagIsValid(DesiredState))
 	{
@@ -266,17 +350,28 @@ void UMobaCombatComponent::EvaluatePlannedTransition(const FMobaCombatEvent_Loco
 	if (DesiredState == MobaCombatTags::State::Action && 
 		IntentStore.GetIntent().Type == MobaCombatTags::Intent::AttackTarget)
 	{
-		if (CombatTagIsValid(NormalAttackType) && ActionMap.Contains(NormalAttackType))
+		if (CombatTagIsValid(NormalAttackActionType) && ActionMap.Contains(NormalAttackActionType))
 		{
 			FMobaCombatRequest_Action ActionRequest;
-			ActionRequest.ActionType = MobaCombatTags::Action::NormalAttack;
+			ActionRequest.ActionType = NormalAttackActionType;
 			ActionRequest.Instigator = GetOwner();
 			ActionRequest.Target = IntentStore.GetIntent().Target;
 			
-			TryActiveNormalAttack(ActionRequest);
-			
-			Request.ActionRequest = ActionRequest;
+			if (TryActiveAction(ActionRequest) != EMobaCombatStartActionResult_Action::Accepted)
+			{
+				Request.StateTag = MobaCombatTags::State::Idle;
+			}
+			else
+			{
+				Request.ActionRequest = ActionRequest;
+			}
 		}
+	}
+	
+	if (StateMachine.GetCurrentStateTag() == MobaCombatTags::State::Action &&
+		Request.StateTag != MobaCombatTags::State::Action)
+	{
+		TryCancelActiveAction();
 	}
 	
 	CacheLocation();
@@ -327,6 +422,16 @@ void UMobaCombatComponent::Server_RequestMoveTo_Implementation(const FVector& Lo
 	SubmitMoveToOnAuthority(Location);
 }
 
+void UMobaCombatComponent::Server_RequestDeath_Implementation()
+{
+	SubmitDeathOnAuthority();
+}
+
+void UMobaCombatComponent::Server_RequestRevival_Implementation()
+{
+	SubmitRevivalOnAuthority();
+}
+
 void UMobaCombatComponent::Client_StartPredictedMove_Implementation(const FVector& Location, float AcceptanceRadius, float WaypointRadius)
 {
 	if (const APawn* Pawn = Cast<APawn>(GetOwner());
@@ -374,6 +479,16 @@ void UMobaCombatComponent::SubmitAttackOnAuthority(AActor* Target)
 	SubmitCommandWithAuthority(FMobaCombatCommand::Attack(Target));
 }
 
+void UMobaCombatComponent::SubmitDeathOnAuthority()
+{
+	SubmitCommandWithAuthority(FMobaCombatCommand::Death());
+}
+
+void UMobaCombatComponent::SubmitRevivalOnAuthority()
+{
+	SubmitCommandWithAuthority(FMobaCombatCommand::Revive());
+}
+
 void UMobaCombatComponent::CacheLocation()
 {
 	if (const FMobaCombatIntent& Intent = IntentStore.GetIntent(); Intent.Target.IsValid())
@@ -384,16 +499,28 @@ void UMobaCombatComponent::CacheLocation()
 
 void UMobaCombatComponent::HandleStateMachineEventCallback(const FMobaCombatEvent_Locomotion& Event)
 {
-	EvaluatePlannedTransition(&Event);
+	// TODO 切换成更优的方案
+	FMobaCombatEvent_Locomotion Temp = Event;
+	EvaluatePlannedTransition(&Temp);
 }
 
-void UMobaCombatComponent::TryActiveNormalAttack(const FMobaCombatRequest_Action& Request)
+EMobaCombatStartActionResult_Action UMobaCombatComponent::TryActiveAction(const FMobaCombatRequest_Action& Request)
 {
-	const EMobaCombatStartResult_Action Result = ActionMap[NormalAttackType]->StartAction(Request);
-	if (Result != EMobaCombatStartResult_Action::Accepted)
+	if (!ActionMap.Contains(Request.ActionType))
 	{
-		return;
+		return EMobaCombatStartActionResult_Action::Rejected;
 	}
+	
+	const EMobaCombatStartActionResult_Action Result = ActionMap[Request.ActionType]->StartAction(Request);
+	if (Result != EMobaCombatStartActionResult_Action::Accepted)
+	{
+		return Result;
+	}
+	
+	ActiveActionPort = ActionMap[Request.ActionType];
+	ActiveActionType = Request.ActionType;
+	
+	return Result;
 }
 
 void UMobaCombatComponent::BindNormalAttackEvent()
@@ -403,23 +530,63 @@ void UMobaCombatComponent::BindNormalAttackEvent()
 		return;
 	}
 	
-	if (!CombatTagIsValid(NormalAttackType) || !ActionMap.Contains(NormalAttackType))
+	if (!CombatTagIsValid(NormalAttackActionType) || !ActionMap.Contains(NormalAttackActionType))
 	{
 		return;
 	}
 	
 	bHasBindNormalAttackEvent = true;
-	ActionMap[NormalAttackType]->SetEventCallback([this] (const FMobaCombatEvent_Action& Event)
+	ActionMap[NormalAttackActionType]->SetEventCallback([this] (const FMobaCombatEvent_Action& Event)
 	{
-		HandleAction_EventNormalAttack(Event);
+		HandleEvent_Action(Event);
 	});
 }
 
-void UMobaCombatComponent::HandleAction_EventNormalAttack(const FMobaCombatEvent_Action& Event)
+void UMobaCombatComponent::TryCancelActiveAction()
+{
+	ActiveActionType = MobaCombatTags::None;
+	
+	if (ActiveActionPort.IsValid())
+	{
+		ActiveActionPort->CancelAction();
+		ActiveActionPort = nullptr;
+	}
+}
+
+void UMobaCombatComponent::FaceActionTarget(const AActor* Target)
+{
+	if (!IsValid(GetOwner()) || !IsValid(Target))
+	{
+		return;
+	}
+	
+	FVector Dir = Target->GetActorLocation() - GetOwner()->GetActorLocation();
+	Dir.Z = 0.f;
+	Dir.Normalize();
+	
+	Client_ApplyActionFacing(Dir.Rotation());
+}
+
+void UMobaCombatComponent::Client_ApplyActionFacing_Implementation(FRotator Facing)
+{
+	if (!IsValid(GetOwner()))
+	{
+		return;
+	}
+	
+	GetOwner()->SetActorRotation(Facing);
+}
+
+void UMobaCombatComponent::HandleEvent_Action(const FMobaCombatEvent_Action& Event)
 {
 	if (Event.ActionState == EMobaCombatActionState::End)
 	{
-		EvaluatePlannedTransition(nullptr);
+		bPendingActionEvaluation = true;
 	}
+}
+
+void UMobaCombatComponent::HandleEvent_Locomotion(const FMobaCombatEvent_Locomotion& Event)
+{
+	
 }
 

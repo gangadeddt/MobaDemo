@@ -16,7 +16,8 @@ public:
 	UMobaCombatAbility_Base();
 	virtual EMobaCombatActionState GetCurrentState() const override { return CurrentState; }
 	virtual FGameplayTag GetActionType() const override;
-	virtual EMobaCombatStartResult_Action StartAction(const FMobaCombatRequest_Action& Request) override;
+	virtual EMobaCombatStartActionResult_Action StartAction(const FMobaCombatRequest_Action& Request) override;
+	virtual void CancelAction() override;
 	virtual void SetEventCallback(const FMobaCombatEventCallback_Action& Callback) override;
 	
 protected:
@@ -31,6 +32,7 @@ protected:
 	virtual void TriggerAbility();
 	virtual void Recovery();
 	virtual void ExitAbility(bool bCanceled);
+	virtual FMobaCombatEvent_Action MakeEvent() const;
 	void TriggerCallback(const FMobaCombatEvent_Action& Event) const;
 	
 private:

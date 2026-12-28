@@ -2,10 +2,11 @@
 
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
-#include "AbilityTags.h"
-#include "MobaCombatTags.h"
+#include "ActionTags.h"
+#include "MobaCombatGAS.h"
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
+#include "Components/MobaCombatComponent.h"
 
 UMobaCombatAbility_NormalAttack_Melee::UMobaCombatAbility_NormalAttack_Melee()
 {
@@ -17,35 +18,39 @@ FGameplayTag UMobaCombatAbility_NormalAttack_Melee::GetActionType() const
 	return MobaCombatTags::Action::NormalAttack;
 }
 
-EMobaCombatStartResult_Action UMobaCombatAbility_NormalAttack_Melee::StartAction(const FMobaCombatRequest_Action& Request)
+EMobaCombatStartActionResult_Action UMobaCombatAbility_NormalAttack_Melee::StartAction(const FMobaCombatRequest_Action& Request)
 {
 	if (!Request.Instigator.IsValid() || !Request.Target.IsValid())
 	{
-		return EMobaCombatStartResult_Action::Rejected;
+		return EMobaCombatStartActionResult_Action::Rejected;
 	}
 	
 	AActor* Instigator = Request.Instigator.Get();
 	UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Instigator);
 	if (!IsValid(ASC))
 	{
-		return EMobaCombatStartResult_Action::Rejected;
+		return EMobaCombatStartActionResult_Action::Rejected;
 	}
 	
 	const FGameplayAbilitySpec* Spec = ASC->FindAbilitySpecFromClass(GetClass());
 	if (!Spec)
 	{
-		return EMobaCombatStartResult_Action::Rejected;
+		return EMobaCombatStartActionResult_Action::Rejected;
 	}
 	
 	if (!CanActivateAbility(Spec->Handle, ASC->AbilityActorInfo.Get()))
 	{
-		return EMobaCombatStartResult_Action::Blocked;
+		return EMobaCombatStartActionResult_Action::Blocked;
 	}
 	
 	Target = Request.Target;
 	
-	ASC->TryActivateAbility(Spec->Handle);
-	return EMobaCombatStartResult_Action::Accepted;
+	if (!ASC->TryActivateAbility(Spec->Handle))
+	{
+		return EMobaCombatStartActionResult_Action::Blocked;
+	}
+	
+	return EMobaCombatStartActionResult_Action::Accepted;
 }
 
 bool UMobaCombatAbility_NormalAttack_Melee::EnterAbility(
@@ -59,6 +64,7 @@ bool UMobaCombatAbility_NormalAttack_Melee::EnterAbility(
 	
 	if (!IsValid(AttackMontage))
 	{
+		UE_LOG(LogMobaCombatGAS, Error, TEXT("[UMobaCombatAbility_NormalAttack_Melee::EnterAbility] 未配置攻击蒙太奇"));
 		return false;
 	}
 	
@@ -84,7 +90,17 @@ void UMobaCombatAbility_NormalAttack_Melee::Startup()
 	Super::Startup();
 	TriggerCallback(MakeEvent());
 	
-	// TODO 增加转向
+	if (GetActorInfo().IsNetAuthority())
+	{
+		if (const AActor* Avatar = GetAvatarActorFromActorInfo();
+			IsValid(Avatar) && Target.IsValid())
+		{
+			if (UMobaCombatComponent* CombatComponent = Avatar->FindComponentByClass<UMobaCombatComponent>())
+			{
+				CombatComponent->FaceActionTarget(Target.Get());
+			}
+		}
+	}
 	
 	UAbilityTask_PlayMontageAndWait* AttackTask = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(
 		this,

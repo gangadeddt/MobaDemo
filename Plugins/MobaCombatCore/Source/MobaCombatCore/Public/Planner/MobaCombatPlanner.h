@@ -8,13 +8,20 @@ struct FMobaCombatEvent_Locomotion;
 class FMobaCombatIntentStore;
 struct FMobaCombatIntent;
 
+struct FMobaCombatPlanPreInfo
+{
+	FGameplayTag CurrentStateTag;
+	FMobaCombatIntentStore* IntentStore;
+	FMobaCombatEvent_Locomotion* LocomotionEvent;
+	IMobaCombatPort_Targeting* TargetingPort;
+};
+
 struct FMobaCombatPlanDecision
 {
 	FGameplayTag NextStateTag = MobaCombatTags::None;
 	FVector MoveDestination = FVector::ZeroVector;
 	bool bHasMoveDestination = false;
 	
-	// ~Start 工厂函数
 	static FMobaCombatPlanDecision MakeDecision(
 		const FGameplayTag& Tag, 
 		const FVector& Destination = FVector::ZeroVector,
@@ -28,7 +35,6 @@ struct FMobaCombatPlanDecision
 		
 		return Decision;
 	}
-	// ~End 工厂函数
 };
 
 /**
@@ -38,29 +44,19 @@ class MOBACOMBATCORE_API FMobaCombatPlanner
 {
 public:
 	// 根据当前的状态决定下一个状态
-	FMobaCombatPlanDecision DecideNextState(
-		const FGameplayTag& CurrentStateTag,
-		FMobaCombatIntentStore& IntentStore,
-		const FMobaCombatEvent_Locomotion* LocomotionEvent = nullptr,
-		const IMobaCombatPort_Targeting* TargetingPort = nullptr
-		) const;
+	FMobaCombatPlanDecision DecideNextState(FMobaCombatPlanPreInfo& Info) const;
 	
 private:
-	FMobaCombatPlanDecision DecideNextState_Idle(
-		FMobaCombatIntentStore& IntentStore,
-		const IMobaCombatPort_Targeting* TargetingPort = nullptr
-		) const;
+	// ~Start Top State
 	
-	FMobaCombatPlanDecision DecideNextState_Locomotion(
-		FMobaCombatIntentStore& IntentStore, 
-		const FMobaCombatEvent_Locomotion* LocomotionEvent,
-		const IMobaCombatPort_Targeting* TargetingPort = nullptr) const;
+	FMobaCombatPlanDecision DecideNextState_Idle(FMobaCombatPlanPreInfo& Info) const;
+	FMobaCombatPlanDecision DecideNextState_Locomotion(FMobaCombatPlanPreInfo& Info) const;
+	FMobaCombatPlanDecision DecideNextState_Action(FMobaCombatPlanPreInfo& Info) const;
+	FMobaCombatPlanDecision DecideNextState_Dead(FMobaCombatPlanPreInfo& Info) const;
+
+	// ~End Top State
 	
-	FMobaCombatPlanDecision DecideNextState_Attack(
-		FMobaCombatIntentStore& IntentStore,
-		const IMobaCombatPort_Targeting* TargetingPort) const;
+	// Utils
 	
-	FMobaCombatPlanDecision DecideNextState_Action(
-		FMobaCombatIntentStore& IntentStore, 
-		const IMobaCombatPort_Targeting* TargetingPort) const;
+	FMobaCombatPlanDecision DecideNextState_Attack(FMobaCombatPlanPreInfo& Info) const;
 };

@@ -5,13 +5,9 @@
 #include "Camera/CameraComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
-#include "MobaDemo/LogDeclare.h"
 #include "Player/MobaPlayerState.h"
 #include "Abilities/Attributes/MobaBaseAttributeSet.h"
 #include "Base/MobaAttributeRegisterComponent.h"
-#include "Base/MobaStartupComponent.h"
-#include "Player/MobaPlayerController.h"
-#include "Tags/AbilityTags.h"
 
 AMobaHeroBase::AMobaHeroBase()
 {

@@ -31,3 +31,21 @@ FMobaCombatIntent FMobaCombatIntent::AttackTarget(AActor* InTarget)
 	
 	return Intent;
 }
+
+FMobaCombatIntent FMobaCombatIntent::ToDeath()
+{
+	FMobaCombatIntent Intent;
+	
+	Intent.Type = MobaCombatTags::Intent::ToDeath;
+	
+	return Intent;
+}
+
+FMobaCombatIntent FMobaCombatIntent::Revive()
+{
+	FMobaCombatIntent Intent;
+	
+	Intent.Type = MobaCombatTags::Intent::Revive;
+	
+	return Intent;
+}
