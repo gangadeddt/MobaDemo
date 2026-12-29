@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 
+struct FGameplayTag;
 class UNavigationPath;
 
 namespace MobaCombatUtils

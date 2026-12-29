@@ -34,6 +34,7 @@ private:
 	void RightClick(const FInputActionValue&);
 	void Choose(const FInputActionValue&);
 	void Stop(const FInputActionValue&);
+	void ReleaseSkill_1(const FInputActionValue&);
 	void SetHUDTarget(AActor* Target);
 	UMobaCombatComponent* GetCombatComponent() const;
 	
@@ -48,4 +49,7 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Input|Actions")
 	TObjectPtr<UInputAction> StopAction;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Input|Actions")
+	TObjectPtr<UInputAction> SkillAction_1;
 };

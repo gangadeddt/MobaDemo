@@ -33,7 +33,7 @@ struct FMobaCombatRequest_Locomotion
 struct FMobaCombatEvent_Locomotion
 {
 	EMobaCombatEventType_Locomotion EventType = EMobaCombatEventType_Locomotion::Failed;
-	FGameplayTag Reason = MobaCombatTags::None;
+	FGameplayTag Reason = CombatTags::None;
 	bool bSet = false; // 有没有设置值, 避免出现通过 EventType 恰好为 Failed 时无法判别是默认失败还是处理了之后是事件为失败的
 	
 	bool IsValid() const
@@ -50,11 +50,11 @@ struct FMobaCombatEvent_Locomotion
 	void Reset()
 	{
 		EventType = EMobaCombatEventType_Locomotion::Failed;
-		Reason = MobaCombatTags::None;
+		Reason = CombatTags::None;
 		bSet = false;
 	}
 	
-	static FMobaCombatEvent_Locomotion MakeEvent(const EMobaCombatEventType_Locomotion& InType, const FGameplayTag& InReason = MobaCombatTags::None)
+	static FMobaCombatEvent_Locomotion MakeEvent(const EMobaCombatEventType_Locomotion& InType, const FGameplayTag& InReason = CombatTags::None)
 	{
 		FMobaCombatEvent_Locomotion Event;
 		Event.EventType = InType;

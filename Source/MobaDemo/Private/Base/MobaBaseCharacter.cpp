@@ -124,7 +124,7 @@ void AMobaBaseCharacter::InitActions()
 		}
 	}
 	
-	CombatComponent->SetNormalAttackActionType(MobaCombatTags::Action::NormalAttack);
-	CombatComponent->SetDeathActionType(MobaCombatTags::Action::ToDeath);
+	CombatComponent->SetNormalAttackActionType(CombatTags::Action::NormalAttack);
+	CombatComponent->SetDeathActionType(CombatTags::Action::ToDeath);
 }
 

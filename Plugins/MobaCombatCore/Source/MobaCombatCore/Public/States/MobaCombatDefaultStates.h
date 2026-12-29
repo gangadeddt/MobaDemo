@@ -35,6 +35,9 @@ public:
 	virtual void Exit(FMobaCombatStateMachine& StateMachine) override;
 };
 
+/**
+ * Dead
+ */
 class MOBACOMBATCORE_API FMobaCombatState_Dead final : public FMobaCombatState
 {
 public:

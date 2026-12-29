@@ -10,7 +10,7 @@ struct FMobaCombatStateTransitionRequest
 {
 	FGameplayTag StateTag;
 	FMobaCombatRequest_Locomotion LocomotionRequest;
-	FMobaCombatRequest_Action ActionRequest;
+	FMobaCombatActionContext ActionRequest;
 };
 
 class MOBACOMBATCORE_API FMobaCombatState

@@ -11,11 +11,11 @@ FMobaCombatStateMachine::FMobaCombatStateMachine()
 	States.Emplace(MakeUnique<FMobaCombatState_Action>());
 	States.Emplace(MakeUnique<FMobaCombatState_Dead>());
 	
-	CurrentState = FindState(MobaCombatTags::State::Idle);
+	CurrentState = FindState(CombatTags::State::Idle);
 	if (CurrentState)
 	{
 		FMobaCombatStateTransitionRequest InitialRequest;
-		InitialRequest.StateTag = MobaCombatTags::State::Idle;
+		InitialRequest.StateTag = CombatTags::State::Idle;
 		CurrentState->Enter(*this, InitialRequest);
 	}
 	else
@@ -28,7 +28,7 @@ FGameplayTag FMobaCombatStateMachine::GetCurrentStateTag() const
 {
 	if (!CurrentState)
 	{
-		return MobaCombatTags::None;
+		return CombatTags::None;
 	}
 	
 	return CurrentState->GetStateTag();
@@ -90,7 +90,7 @@ void FMobaCombatStateMachine::PostLocomotionEvent(const FMobaCombatEvent_Locomot
 
 bool FMobaCombatStateMachine::IsInLocomotion() const
 {
-	return GetCurrentStateTag() == MobaCombatTags::State::Locomotion;
+	return GetCurrentStateTag() == CombatTags::State::Locomotion;
 }
 
 FMobaCombatState* FMobaCombatStateMachine::FindState(const FGameplayTag& TargetStateTag) const

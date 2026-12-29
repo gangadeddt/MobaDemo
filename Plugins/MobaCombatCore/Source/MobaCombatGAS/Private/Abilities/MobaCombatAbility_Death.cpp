@@ -8,35 +8,35 @@
 
 FGameplayTag UMobaCombatAbility_Death::GetActionType() const
 {
-	return MobaCombatTags::Action::ToDeath;
+	return CombatTags::Action::ToDeath;
 }
 
-EMobaCombatStartActionResult_Action UMobaCombatAbility_Death::StartAction(const FMobaCombatRequest_Action& Request)
+EMobaCombatStartActionResult UMobaCombatAbility_Death::StartAction(const FMobaCombatActionContext& Request)
 {
 	AActor* Target = Request.Target.Get();
 	UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Target);
 	if (!IsValid(ASC))
 	{
-		return EMobaCombatStartActionResult_Action::Rejected;
+		return EMobaCombatStartActionResult::Rejected;
 	}
 	
 	const FGameplayAbilitySpec* Spec = ASC->FindAbilitySpecFromClass(GetClass());
 	if (!Spec)
 	{
-		return EMobaCombatStartActionResult_Action::Rejected;
+		return EMobaCombatStartActionResult::Rejected;
 	}
 	
 	if (!CanActivateAbility(Spec->Handle, ASC->AbilityActorInfo.Get()))
 	{
-		return EMobaCombatStartActionResult_Action::Blocked;
+		return EMobaCombatStartActionResult::Blocked;
 	}
 	
 	if (!ASC->TryActivateAbility(Spec->Handle))
 	{
-		return EMobaCombatStartActionResult_Action::Blocked;
+		return EMobaCombatStartActionResult::Blocked;
 	}
 	
-	return EMobaCombatStartActionResult_Action::Accepted;
+	return EMobaCombatStartActionResult::Accepted;
 }
 
 bool UMobaCombatAbility_Death::EnterAbility(

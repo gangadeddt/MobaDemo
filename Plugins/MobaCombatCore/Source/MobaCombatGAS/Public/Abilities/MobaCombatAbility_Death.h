@@ -11,7 +11,7 @@ class MOBACOMBATGAS_API UMobaCombatAbility_Death : public UMobaCombatAbility_Bas
 	
 public:
 	virtual FGameplayTag GetActionType() const override;
-	virtual EMobaCombatStartActionResult_Action StartAction(const FMobaCombatRequest_Action& Request) override;
+	virtual EMobaCombatStartActionResult StartAction(const FMobaCombatActionContext& Request) override;
 	
 protected:
 	virtual bool EnterAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,

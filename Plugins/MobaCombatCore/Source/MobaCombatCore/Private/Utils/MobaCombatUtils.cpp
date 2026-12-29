@@ -1,6 +1,7 @@
 ﻿#include "Utils/MobaCombatUtils.h"
 
 #include "MobaCombatCore.h"
+#include "MobaCombatTags.h"
 #include "NavigationPath.h"
 #include "NavigationSystem.h"
 

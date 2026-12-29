@@ -7,14 +7,14 @@
 
 class IMobaCombatPort_Action;
 
-enum class EMobaCombatStartActionResult_Action
+enum class EMobaCombatStartActionResult
 {
 	Accepted,
 	Blocked,
 	Rejected
 };
 
-enum class EMobaCombatActionState
+enum class EMobaCombatActionPhase
 {
 	None,
 	Begin, // 开始
@@ -24,17 +24,19 @@ enum class EMobaCombatActionState
 	End // 结束
 };
 
-struct FMobaCombatRequest_Action
+struct FMobaCombatActionContext
 {
 	FGameplayTag ActionType;
 	TWeakObjectPtr<AActor> Instigator; // 行为发起者
 	TWeakObjectPtr<AActor> Target;
+	FVector Location = FVector::ZeroVector;
+	FVector Direction = FVector::ZeroVector;
 };
 
 struct FMobaCombatEvent_Action
 {
 	FGameplayTag ActionType;
-	EMobaCombatActionState ActionState;
+	EMobaCombatActionPhase ActionState;
 	TWeakObjectPtr<AActor> Target;
 };
 
@@ -55,9 +57,9 @@ class MOBACOMBATCORE_API IMobaCombatPort_Action
 	GENERATED_BODY()
 	
 public:
-	virtual EMobaCombatActionState GetCurrentState() const = 0;
+	virtual EMobaCombatActionPhase GetCurrentState() const = 0;
 	virtual FGameplayTag GetActionType() const = 0;
-	virtual EMobaCombatStartActionResult_Action StartAction(const FMobaCombatRequest_Action& Request) = 0;
+	virtual EMobaCombatStartActionResult StartAction(const FMobaCombatActionContext& Request) = 0;
 	virtual void CancelAction() = 0;
 	virtual void SetEventCallback(const FMobaCombatEventCallback_Action& Callback) = 0;
 };

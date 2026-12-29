@@ -12,7 +12,7 @@ class IMobaCombatPort_Action;
 class IMobaCombatPort_Targeting;
 struct FMobaCombatCommand;
 struct FMobaCombatRequest_Locomotion;
-struct FMobaCombatRequest_Action;
+struct FMobaCombatActionContext;
 
 UCLASS(ClassGroup=(MobaCombat), meta=(BlueprintSpawnableComponent))
 class MOBACOMBATCORE_API UMobaCombatComponent : public UActorComponent
@@ -24,7 +24,7 @@ public:
 	virtual void BeginPlay() override;
 	virtual void TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	
-	// 提交命令 仅且应当由服务器或 AI 调用, 如无特殊需求应该调用封装好的实现, eg: RequestMoveTo
+	// 提交命令 仅且应当由服务器或 AI 调用, 如无特殊需求应该调用封装好的实现
 	FMobaCombatSubmitResult SubmitCommandWithAuthority(const FMobaCombatCommand& Command);
 	
 	// 获取当前状态的快照
@@ -57,13 +57,16 @@ public:
 	void RequestStop();
 	
 	// 移动到自身攻击范围内再进行攻击
-	void RequestAttackTarget(AActor* Target);
+	void RequestAttackTarget(AActor* Target, const FGameplayTag& ActionType);
 	
 	// 死亡
 	void RequestDeath();
 	
 	//重生
 	void RequestRevival();
+	
+	// 施法
+	void RequestCast(const FGameplayTag& ActionType, AActor* Target = nullptr, const FVector& Location = FVector::ZeroVector, const FVector& Direction = FVector::ZeroVector);
 	
 	void FaceActionTarget(const AActor* Target);
 	
@@ -86,13 +89,16 @@ private:
 	void Server_RequestStop();
 	
 	UFUNCTION(Server, Reliable)
-	void Server_RequestAttack(AActor* Target);
+	void Server_RequestAttack(AActor* Target, const FGameplayTag& ActionType);
 	
 	UFUNCTION(Server, Reliable)
 	void Server_RequestDeath();
 	
 	UFUNCTION(Server, Reliable)
 	void Server_RequestRevival();
+	
+	UFUNCTION(Server, Reliable)
+	void Server_RequestCast(const FGameplayTag& ActionType, AActor* Target, const FVector& Location, const FVector& Direction);
 	
 	UFUNCTION(Client, Reliable)
 	void Client_StartPredictedMove(const FVector& Location, float AcceptanceRadius, float WaypointRadius = 15.f);
@@ -106,9 +112,10 @@ private:
 	
 	void SubmitMoveToOnAuthority(const FVector& Location);
 	void SubmitStopOnAuthority();
-	void SubmitAttackOnAuthority(AActor* Target);
+	void SubmitAttackOnAuthority(AActor* Target, const FGameplayTag& ActionType);
 	void SubmitDeathOnAuthority();
 	void SubmitRevivalOnAuthority();
+	void SubmitCastOnAuthority(const FGameplayTag& ActionType, AActor* Target, const FVector& Location, const FVector& Direction);
 	
 	// ~End Private Implementation
 	
@@ -116,8 +123,7 @@ private:
 	
 	void CacheLocation();
 	void HandleStateMachineEventCallback(const FMobaCombatEvent_Locomotion& Event);
-	EMobaCombatStartActionResult_Action TryActiveAction(const FMobaCombatRequest_Action& Request);
-	void BindNormalAttackEvent();
+	EMobaCombatStartActionResult TryActiveAction(const FMobaCombatActionContext& Request);
 	void TryCancelActiveAction();
 	
 	UFUNCTION(Client, Reliable)
@@ -128,7 +134,6 @@ private:
 	// ~Start Event Handle
 	
 	void HandleEvent_Action(const FMobaCombatEvent_Action& Event);
-	void HandleEvent_Locomotion(const FMobaCombatEvent_Locomotion& Event);
 	
 	// ~End Event Handle
 	

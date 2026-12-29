@@ -12,22 +12,22 @@ FMobaCombatPlanDecision FMobaCombatPlanner::DecideNextState(FMobaCombatPlanPreIn
 		return {};
 	}
 	
-	if (Info.CurrentStateTag == MobaCombatTags::State::Idle)
+	if (Info.CurrentStateTag == CombatTags::State::Idle)
 	{
 		return DecideNextState_Idle(Info);
 	}
 	
-	if (Info.CurrentStateTag == MobaCombatTags::State::Locomotion)
+	if (Info.CurrentStateTag == CombatTags::State::Locomotion)
 	{
 		return DecideNextState_Locomotion(Info);
 	}
 	
-	if (Info.CurrentStateTag == MobaCombatTags::State::Action)
+	if (Info.CurrentStateTag == CombatTags::State::Action)
 	{
 		return DecideNextState_Action(Info);
 	}
 	
-	if (Info.CurrentStateTag == MobaCombatTags::State::Dead)
+	if (Info.CurrentStateTag == CombatTags::State::Dead)
 	{
 		return DecideNextState_Dead(Info);
 	}
@@ -39,17 +39,22 @@ FMobaCombatPlanDecision FMobaCombatPlanner::DecideNextState_Idle(FMobaCombatPlan
 {
 	const FMobaCombatIntent& Intent = Info.IntentStore->GetIntent();
 	
-	if (Intent.Type == MobaCombatTags::Intent::ToDeath)
+	if (Intent.Type == CombatTags::Intent::ToDeath)
 	{
-		return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Dead);
+		return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Dead);
 	}
 	
-	if (Intent.Type == MobaCombatTags::Intent::MoveToLocation)
+	if (Intent.Type == CombatTags::Intent::Casting)
 	{
-		return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Locomotion, Intent.Location, true);
+		return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Action);
 	}
 	
-	if (Intent.Type == MobaCombatTags::Intent::AttackTarget)
+	if (Intent.Type == CombatTags::Intent::MoveToLocation)
+	{
+		return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Locomotion, Intent.Location, true);
+	}
+	
+	if (Intent.Type == CombatTags::Intent::AttackTarget)
 	{
 		return DecideNextState_Attack(Info);
 	}
@@ -62,69 +67,79 @@ FMobaCombatPlanDecision FMobaCombatPlanner::DecideNextState_Locomotion(FMobaComb
 	const FMobaCombatIntent& Intent = Info.IntentStore->GetIntent();
 	const FMobaCombatEvent_Locomotion* LocomotionEvent = Info.LocomotionEvent;
 	
-	if (Intent.Type == MobaCombatTags::Intent::ToDeath)
+	if (Intent.Type == CombatTags::Intent::ToDeath)
 	{
-		return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Dead);
+		return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Dead);
 	}
 	
-	if (Intent.Type == MobaCombatTags::Intent::MoveToLocation)
+	if (Intent.Type == CombatTags::Intent::Casting)
+	{
+		return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Action);
+	}
+	
+	if (Intent.Type == CombatTags::Intent::MoveToLocation)
 	{
 		if (LocomotionEvent && LocomotionEvent->IsValid())
 		{
 			Info.IntentStore->ClearIntent();
-			return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Idle);
+			return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Idle);
 		}
 		
-		return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Locomotion, Intent.Location, true);
+		return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Locomotion, Intent.Location, true);
 	}
 	
-	if (Intent.Type == MobaCombatTags::Intent::AttackTarget)
+	if (Intent.Type == CombatTags::Intent::AttackTarget)
 	{
 		if (LocomotionEvent && 
 			LocomotionEvent->IsValid() &&
 			LocomotionEvent->EventType != EMobaCombatEventType_Locomotion::Arrived)
 		{
-			return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Idle);
+			return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Idle);
 		}
 		
 		return DecideNextState_Attack(Info);
 	}
 		
-	return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Idle);
+	return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Idle);
 }
 
 FMobaCombatPlanDecision FMobaCombatPlanner::DecideNextState_Action(FMobaCombatPlanPreInfo& Info) const
 {
 	const FMobaCombatIntent& Intent = Info.IntentStore->GetIntent();
 	
-	if (Intent.Type == MobaCombatTags::Intent::ToDeath)
+	if (Intent.Type == CombatTags::Intent::ToDeath)
 	{
-		return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Dead);
+		return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Dead);
 	}
 	
-	if (Intent.Type == MobaCombatTags::Intent::MoveToLocation)
+	if (Intent.Type == CombatTags::Intent::Casting)
 	{
-		return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Locomotion, Intent.Location, true);
+		return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Action);
 	}
 	
-	if (Intent.Type == MobaCombatTags::Intent::AttackTarget)
+	if (Intent.Type == CombatTags::Intent::MoveToLocation)
+	{
+		return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Locomotion, Intent.Location, true);
+	}
+	
+	if (Intent.Type == CombatTags::Intent::AttackTarget)
 	{
 		return DecideNextState_Attack(Info);
 	}
 	
-	return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Idle);
+	return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Idle);
 }
 
 FMobaCombatPlanDecision FMobaCombatPlanner::DecideNextState_Dead(FMobaCombatPlanPreInfo& Info) const
 {
 	const FMobaCombatIntent& Intent = Info.IntentStore->GetIntent();
 	
-	if (Intent.Type == MobaCombatTags::Intent::Revive)
+	if (Intent.Type == CombatTags::Intent::Revive)
 	{
-		return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Idle);
+		return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Idle);
 	}
 	
-	return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Dead);
+	return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Dead);
 }
 
 FMobaCombatPlanDecision FMobaCombatPlanner::DecideNextState_Attack(FMobaCombatPlanPreInfo& Info) const
@@ -135,19 +150,19 @@ FMobaCombatPlanDecision FMobaCombatPlanner::DecideNextState_Attack(FMobaCombatPl
 	if (!Intent.Target.IsValid() || !TargetingPort)
 	{
 		Info.IntentStore->ClearIntent();
-		return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Idle);
+		return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Idle);
 	}
 		
 	const FMobaCombatReachResult Result = TargetingPort->QueryBasicAttackReach(Intent.Target.Get());
 	if (!Result.bTargetIsValid)
 	{
 		Info.IntentStore->ClearIntent();
-		return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Idle);
+		return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Idle);
 	}
 	if (!Result.bInAttackRange)
 	{
-		return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Locomotion, Result.ChaseDestination, true);
+		return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Locomotion, Result.ChaseDestination, true);
 	}
 		
-	return FMobaCombatPlanDecision::MakeDecision(MobaCombatTags::State::Action);
+	return FMobaCombatPlanDecision::MakeDecision(CombatTags::State::Action);
 }

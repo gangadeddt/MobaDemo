@@ -15,42 +15,42 @@ UMobaCombatAbility_NormalAttack_Melee::UMobaCombatAbility_NormalAttack_Melee()
 
 FGameplayTag UMobaCombatAbility_NormalAttack_Melee::GetActionType() const
 {
-	return MobaCombatTags::Action::NormalAttack;
+	return CombatTags::Action::NormalAttack;
 }
 
-EMobaCombatStartActionResult_Action UMobaCombatAbility_NormalAttack_Melee::StartAction(const FMobaCombatRequest_Action& Request)
+EMobaCombatStartActionResult UMobaCombatAbility_NormalAttack_Melee::StartAction(const FMobaCombatActionContext& Request)
 {
 	if (!Request.Instigator.IsValid() || !Request.Target.IsValid())
 	{
-		return EMobaCombatStartActionResult_Action::Rejected;
+		return EMobaCombatStartActionResult::Rejected;
 	}
 	
 	AActor* Instigator = Request.Instigator.Get();
 	UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Instigator);
 	if (!IsValid(ASC))
 	{
-		return EMobaCombatStartActionResult_Action::Rejected;
+		return EMobaCombatStartActionResult::Rejected;
 	}
 	
 	const FGameplayAbilitySpec* Spec = ASC->FindAbilitySpecFromClass(GetClass());
 	if (!Spec)
 	{
-		return EMobaCombatStartActionResult_Action::Rejected;
+		return EMobaCombatStartActionResult::Rejected;
 	}
 	
 	if (!CanActivateAbility(Spec->Handle, ASC->AbilityActorInfo.Get()))
 	{
-		return EMobaCombatStartActionResult_Action::Blocked;
+		return EMobaCombatStartActionResult::Blocked;
 	}
 	
 	Target = Request.Target;
 	
 	if (!ASC->TryActivateAbility(Spec->Handle))
 	{
-		return EMobaCombatStartActionResult_Action::Blocked;
+		return EMobaCombatStartActionResult::Blocked;
 	}
 	
-	return EMobaCombatStartActionResult_Action::Accepted;
+	return EMobaCombatStartActionResult::Accepted;
 }
 
 bool UMobaCombatAbility_NormalAttack_Melee::EnterAbility(
@@ -74,7 +74,7 @@ bool UMobaCombatAbility_NormalAttack_Melee::EnterAbility(
 	}
 	
 	UAbilityTask_WaitGameplayEvent* ListenTask = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(this, 
-		MobaCombatTags::Events::AttackConform, 
+		CombatTags::Events::AttackConform, 
 		nullptr, 
 		true);
 	ListenTask->EventReceived.AddDynamic(this, &ThisClass::HandleAttackConform);

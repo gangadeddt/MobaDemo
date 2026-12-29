@@ -13,12 +13,12 @@ UMobaCombatAbility_Base::UMobaCombatAbility_Base()
 
 FGameplayTag UMobaCombatAbility_Base::GetActionType() const
 {
-	return MobaCombatTags::None;
+	return CombatTags::None;
 }
 
-EMobaCombatStartActionResult_Action UMobaCombatAbility_Base::StartAction(const FMobaCombatRequest_Action& Request)
+EMobaCombatStartActionResult UMobaCombatAbility_Base::StartAction(const FMobaCombatActionContext& Request)
 {
-	return EMobaCombatStartActionResult_Action::Rejected;
+	return EMobaCombatStartActionResult::Rejected;
 }
 
 void UMobaCombatAbility_Base::CancelAction()
@@ -61,29 +61,29 @@ bool UMobaCombatAbility_Base::EnterAbility(
 	const FGameplayAbilityActivationInfo ActivationInfo, 
 	const FGameplayEventData* TriggerEventData)
 {
-	CurrentState = EMobaCombatActionState::Begin;
+	CurrentState = EMobaCombatActionPhase::Begin;
 	
 	return true;
 }
 
 void UMobaCombatAbility_Base::Startup()
 {
-	CurrentState = EMobaCombatActionState::Startup;
+	CurrentState = EMobaCombatActionPhase::Startup;
 }
 
 void UMobaCombatAbility_Base::TriggerAbility()
 {
-	CurrentState = EMobaCombatActionState::Triggered;
+	CurrentState = EMobaCombatActionPhase::Triggered;
 }
 
 void UMobaCombatAbility_Base::Recovery()
 {
-	CurrentState = EMobaCombatActionState::Recovery;
+	CurrentState = EMobaCombatActionPhase::Recovery;
 }
 
 void UMobaCombatAbility_Base::ExitAbility(bool bCanceled)
 {
-	CurrentState = EMobaCombatActionState::End;
+	CurrentState = EMobaCombatActionPhase::End;
 }
 
 FMobaCombatEvent_Action UMobaCombatAbility_Base::MakeEvent() const

@@ -2,13 +2,13 @@
 
 #include "NativeGameplayTags.h"
 
-namespace MobaCombatTags::Action
+namespace CombatTags::Action
 {
 	MOBACOMBATGAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(NormalAttack);
 	MOBACOMBATGAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(ToDeath);
 }
 
-namespace MobaCombatTags::Events
+namespace CombatTags::Events
 {
 	MOBACOMBATGAS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(AttackConform);
 }

@@ -18,7 +18,7 @@ struct FMobaCombatPlanPreInfo
 
 struct FMobaCombatPlanDecision
 {
-	FGameplayTag NextStateTag = MobaCombatTags::None;
+	FGameplayTag NextStateTag = CombatTags::None;
 	FVector MoveDestination = FVector::ZeroVector;
 	bool bHasMoveDestination = false;
 	

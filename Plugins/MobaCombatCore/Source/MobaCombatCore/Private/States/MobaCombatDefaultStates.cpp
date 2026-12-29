@@ -6,14 +6,14 @@
 
 FGameplayTag FMobaCombatState_Idle::GetStateTag() const
 {
-	return MobaCombatTags::State::Idle;
+	return CombatTags::State::Idle;
 }
 
 // =================== Locomotion State ===================
 
 FGameplayTag FMobaCombatState_Locomotion::GetStateTag() const
 {
-	return MobaCombatTags::State::Locomotion;
+	return CombatTags::State::Locomotion;
 }
 
 void FMobaCombatState_Locomotion::Enter(FMobaCombatStateMachine& StateMachine, const FMobaCombatStateTransitionRequest& Request)
@@ -61,7 +61,7 @@ bool FMobaCombatState_Locomotion::HandleLocomotionEvent(FMobaCombatStateMachine&
 
 FGameplayTag FMobaCombatState_Action::GetStateTag() const
 {
-	return MobaCombatTags::State::Action;
+	return CombatTags::State::Action;
 }
 
 void FMobaCombatState_Action::Enter(FMobaCombatStateMachine& StateMachine, const FMobaCombatStateTransitionRequest& Request)
@@ -78,7 +78,7 @@ void FMobaCombatState_Action::Exit(FMobaCombatStateMachine& StateMachine)
 
 FGameplayTag FMobaCombatState_Dead::GetStateTag() const
 {
-	return MobaCombatTags::State::Dead;
+	return CombatTags::State::Dead;
 }
 
 void FMobaCombatState_Dead::Enter(FMobaCombatStateMachine& StateMachine, const FMobaCombatStateTransitionRequest& Request)

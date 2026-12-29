@@ -26,7 +26,7 @@ public:
 	virtual void SetEventCallBack(FMobaCombatEventCallback_Locomotion Callback_Locomotion) override;
 	
 private:
-	void StopMoveHandle(UCharacterMovementComponent* MovementComponent, const EMobaCombatEventType_Locomotion& EventType, const FGameplayTag& Reason = MobaCombatTags::None);
+	void StopMoveHandle(UCharacterMovementComponent* MovementComponent, const EMobaCombatEventType_Locomotion& EventType, const FGameplayTag& Reason = CombatTags::None);
 	void SetPath(const UNavigationPath* Path);
 	void ClearPath();
 	TOptional<FVector> QueryNextPoint(); // 查询下一个可用的路径点

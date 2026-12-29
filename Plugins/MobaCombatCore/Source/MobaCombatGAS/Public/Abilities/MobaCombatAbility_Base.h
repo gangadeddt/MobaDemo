@@ -14,9 +14,9 @@ class MOBACOMBATGAS_API UMobaCombatAbility_Base : public UGameplayAbility, publi
 	
 public:
 	UMobaCombatAbility_Base();
-	virtual EMobaCombatActionState GetCurrentState() const override { return CurrentState; }
+	virtual EMobaCombatActionPhase GetCurrentState() const override { return CurrentState; }
 	virtual FGameplayTag GetActionType() const override;
-	virtual EMobaCombatStartActionResult_Action StartAction(const FMobaCombatRequest_Action& Request) override;
+	virtual EMobaCombatStartActionResult StartAction(const FMobaCombatActionContext& Request) override;
 	virtual void CancelAction() override;
 	virtual void SetEventCallback(const FMobaCombatEventCallback_Action& Callback) override;
 	
@@ -36,6 +36,6 @@ protected:
 	void TriggerCallback(const FMobaCombatEvent_Action& Event) const;
 	
 private:
-	EMobaCombatActionState CurrentState = EMobaCombatActionState::None;
+	EMobaCombatActionPhase CurrentState = EMobaCombatActionPhase::None;
 	TArray<FMobaCombatEventCallback_Action> Callbacks;
 };
