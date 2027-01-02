@@ -6,6 +6,7 @@
 
 # 不忽略项目文件和源码/配置/插件
 !/*.uproject
+!/README.md
 !/Source/**
 !/Config/**
 !/Plugins/**

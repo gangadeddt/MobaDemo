@@ -1,7 +1,7 @@
 ﻿#include "MobaUnitInitComponent.h"
 
-#include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
+#include "AbilitySystemGlobals.h"
 #include "MobaData.h"
 #include "MobaDataSubsystem.h"
 #include "MobaDataTypes.h"
@@ -51,7 +51,9 @@ bool UMobaUnitInitComponent::InitializeUnit()
 		return false;
 	}
 	
-	if (UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetOwner()); IsValid(ASC))
+	
+	if (UAbilitySystemComponent* ASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(GetOwner()); 
+		IsValid(ASC))
 	{
 		for (UAttributeSet* Attributes : ASC->GetSpawnedAttributes())
 		{

@@ -10,7 +10,7 @@ class MOBACOMBATGAS_API UMobaCombatAbility_Death : public UMobaCombatAbility_Bas
 	GENERATED_BODY()
 	
 public:
-	virtual FGameplayTag GetActionType() const override;
+	UMobaCombatAbility_Death();
 	virtual EMobaCombatStartActionResult StartAction(const FMobaCombatActionContext& Request) override;
 	
 protected:

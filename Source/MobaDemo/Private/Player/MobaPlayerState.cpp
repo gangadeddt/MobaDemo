@@ -23,11 +23,11 @@ UAbilitySystemComponent* AMobaPlayerState::GetAbilitySystemComponent() const
 }
 
 void AMobaPlayerState::Initialize(AActor* AvatarActor)
-{	if (bInitialized) return;
+{	
+	if (bInitialized) return;
 	bInitialized = true;
 	AbilitySystemComponent->InitAbilityActorInfo(this, AvatarActor);
 	
-	// 仅在服务器执行
 	if (!HasAuthority()) return;
 	AbilitySystemComponent->AddAttributeSetSubobject<UMobaBaseAttributeSet>(AttributeSet);
 }

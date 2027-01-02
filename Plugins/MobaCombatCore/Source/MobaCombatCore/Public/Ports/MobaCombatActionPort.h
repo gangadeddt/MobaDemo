@@ -24,13 +24,35 @@ enum class EMobaCombatActionPhase
 	End // 结束
 };
 
+USTRUCT()
 struct FMobaCombatActionContext
 {
+	GENERATED_BODY()
+	
+	UPROPERTY()
 	FGameplayTag ActionType;
-	TWeakObjectPtr<AActor> Instigator; // 行为发起者
+	
+	UPROPERTY()
+	TWeakObjectPtr<AActor> Instigator;
+	
+	UPROPERTY()
 	TWeakObjectPtr<AActor> Target;
+	
+	UPROPERTY()
 	FVector Location = FVector::ZeroVector;
+	
+	UPROPERTY()
 	FVector Direction = FVector::ZeroVector;
+	
+	UPROPERTY()
+	bool bNeedTriggerLocally = false;
+};
+
+struct FMobaCombatActionInfo
+{
+	FGameplayTag ActionType;
+	TWeakObjectPtr<AActor> OwnerActor = nullptr;
+	bool bNeedTriggerLocally = false;
 };
 
 struct FMobaCombatEvent_Action
@@ -59,6 +81,7 @@ class MOBACOMBATCORE_API IMobaCombatPort_Action
 public:
 	virtual EMobaCombatActionPhase GetCurrentState() const = 0;
 	virtual FGameplayTag GetActionType() const = 0;
+	virtual FMobaCombatActionInfo GetActionInfo() const = 0;
 	virtual EMobaCombatStartActionResult StartAction(const FMobaCombatActionContext& Request) = 0;
 	virtual void CancelAction() = 0;
 	virtual void SetEventCallback(const FMobaCombatEventCallback_Action& Callback) = 0;

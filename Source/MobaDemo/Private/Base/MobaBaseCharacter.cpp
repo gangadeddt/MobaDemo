@@ -103,7 +103,6 @@ void AMobaBaseCharacter::InitActions()
 		
 	TArray<FGameplayAbilitySpecHandle> Handles;
 	ASC->GetAllAbilities(Handles);
-	UE_LOG(LogTemp, Warning, TEXT("[AMobaBaseCharacter::BeginPlay] Handles: %d"), Handles.Num());
 	for (const FGameplayAbilitySpecHandle& Handle : Handles)
 	{
 		const FGameplayAbilitySpec* Spec = ASC->FindAbilitySpecFromHandle(Handle);

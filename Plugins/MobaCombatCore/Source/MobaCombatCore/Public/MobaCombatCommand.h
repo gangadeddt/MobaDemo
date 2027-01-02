@@ -27,9 +27,8 @@ struct MOBACOMBATCORE_API FMobaCombatCommand
 	static FMobaCombatCommand Attack(AActor* InTarget, const FGameplayTag& ActionType, uint32 InClientSequence = 0);
 	static FMobaCombatCommand Death();
 	static FMobaCombatCommand Revive();
-	static FMobaCombatCommand Cast(const FGameplayTag& InActionType, AActor* InTarget = nullptr, 
-		const FVector& InLocation = FVector::ZeroVector, const FVector& InDirection = FVector::ZeroVector
-		, uint32 InClientSequence = 0);
+	static FMobaCombatCommand Cast(const FGameplayTag& InActionType, AActor* InTarget = nullptr, const FVector& InLocation = FVector::ZeroVector, 
+		const FVector& InDirection = FVector::ZeroVector, uint32 InClientSequence = 0);
 	
 	// ~end 默认命令的工厂函数
 };

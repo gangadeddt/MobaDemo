@@ -6,34 +6,18 @@
 #include "MobaCombatGAS.h"
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 
-FGameplayTag UMobaCombatAbility_Death::GetActionType() const
+UMobaCombatAbility_Death::UMobaCombatAbility_Death()
 {
-	return CombatTags::Action::ToDeath;
+	ActionType = CombatTags::Action::ToDeath;
+	bNeedTriggerLocally = true;
 }
 
 EMobaCombatStartActionResult UMobaCombatAbility_Death::StartAction(const FMobaCombatActionContext& Request)
 {
-	AActor* Target = Request.Target.Get();
-	UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Target);
-	if (!IsValid(ASC))
+	if (!IsValid(DeathMontage))
 	{
+		UE_LOG(LogMobaCombatGAS, Error, TEXT("[UMobaCombatAbility_NormalAttack_Melee::EnterAbility] 未配置死亡蒙太奇"));
 		return EMobaCombatStartActionResult::Rejected;
-	}
-	
-	const FGameplayAbilitySpec* Spec = ASC->FindAbilitySpecFromClass(GetClass());
-	if (!Spec)
-	{
-		return EMobaCombatStartActionResult::Rejected;
-	}
-	
-	if (!CanActivateAbility(Spec->Handle, ASC->AbilityActorInfo.Get()))
-	{
-		return EMobaCombatStartActionResult::Blocked;
-	}
-	
-	if (!ASC->TryActivateAbility(Spec->Handle))
-	{
-		return EMobaCombatStartActionResult::Blocked;
 	}
 	
 	return EMobaCombatStartActionResult::Accepted;
@@ -48,14 +32,7 @@ bool UMobaCombatAbility_Death::EnterAbility(
 	Super::EnterAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
 	TriggerCallback(MakeEvent());
 	
-	if (!IsValid(DeathMontage))
-	{
-		UE_LOG(LogMobaCombatGAS, Error, TEXT("[UMobaCombatAbility_NormalAttack_Melee::EnterAbility] 未配置死亡蒙太奇"));
-		return false;
-	}
-	
 	Startup();
-	
 	return true;
 }
 

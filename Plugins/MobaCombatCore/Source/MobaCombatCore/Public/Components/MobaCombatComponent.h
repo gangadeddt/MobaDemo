@@ -23,6 +23,7 @@ public:
 	UMobaCombatComponent();
 	virtual void BeginPlay() override;
 	virtual void TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
 	
 	// 提交命令 仅且应当由服务器或 AI 调用, 如无特殊需求应该调用封装好的实现
 	FMobaCombatSubmitResult SubmitCommandWithAuthority(const FMobaCombatCommand& Command);
@@ -106,6 +107,9 @@ private:
 	UFUNCTION(Client, Reliable)
 	void Client_StopPredictedMove();
 	
+	UFUNCTION(Client, Reliable)
+	void Client_TryActiveAction(const FMobaCombatActionContext& Request);
+	
 	// ~End RPC
 	
 	// ~Start Private Implementation
@@ -123,11 +127,14 @@ private:
 	
 	void CacheLocation();
 	void HandleStateMachineEventCallback(const FMobaCombatEvent_Locomotion& Event);
-	EMobaCombatStartActionResult TryActiveAction(const FMobaCombatActionContext& Request);
+	EMobaCombatStartActionResult TryActiveAction(FMobaCombatActionContext& Request);
 	void TryCancelActiveAction();
 	
 	UFUNCTION(Client, Reliable)
 	void Client_ApplyActionFacing(FRotator Facing);
+	
+	TScriptInterface<IMobaCombatPort_Action> FindActionByType(const FGameplayTag& ActionType);
+	bool HasAction(const FGameplayTag& ActionType);
 	
 	// ~End Utils
 	
@@ -142,8 +149,9 @@ private:
 	FMobaCombatPlanner Planner;
 	IMobaCombatPort_Targeting* TargetingPort = nullptr;
 	
-	UPROPERTY()
-	TMap<FGameplayTag, TScriptInterface<IMobaCombatPort_Action>> ActionMap;
+	UPROPERTY(Replicated)
+	TArray<TScriptInterface<IMobaCombatPort_Action>> ActionMap;
+	
 	FGameplayTag NormalAttackActionType; // 普通攻击行为类型
 	FGameplayTag DeathActionType; // 死亡行为类型
 	bool bPendingActionEvaluation = false;
