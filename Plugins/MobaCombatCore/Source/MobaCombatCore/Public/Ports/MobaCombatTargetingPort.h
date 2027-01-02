@@ -2,7 +2,11 @@
 
 #include "Math/Vector.h"
 
-// 检测结果
+struct FMobaCombatTargetingContext
+{
+	
+};
+
 struct FMobaCombatReachResult
 {
 	bool bTargetIsValid = false; // 目标是否有效, 是否死亡等

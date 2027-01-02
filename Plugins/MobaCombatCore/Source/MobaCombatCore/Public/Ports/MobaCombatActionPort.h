@@ -46,6 +46,9 @@ struct FMobaCombatActionContext
 	
 	UPROPERTY()
 	bool bNeedTriggerLocally = false;
+	
+	UPROPERTY()
+	int32 Sequence = INDEX_NONE;
 };
 
 struct FMobaCombatActionInfo

@@ -21,16 +21,7 @@ EMobaCombatStartActionResult UMobaCombatAbility_NormalAttack_Melee::StartAction(
 		return EMobaCombatStartActionResult::Rejected;
 	}
 	
-	if (!IsValid(AttackMontage))
-	{
-		UE_LOG(LogMobaCombatGAS, Error, TEXT("[UMobaCombatAbility_NormalAttack_Melee::EnterAbility] 未配置攻击蒙太奇"));
-		return EMobaCombatStartActionResult::Rejected;
-	}
-	
-	
-		
-	Target = Request.Target;
-	return TryActivateSelf();
+	return Super::StartAction(Request);
 }
 
 bool UMobaCombatAbility_NormalAttack_Melee::EnterAbility(
@@ -39,9 +30,15 @@ bool UMobaCombatAbility_NormalAttack_Melee::EnterAbility(
 	const FGameplayAbilityActivationInfo ActivationInfo, 
 	const FGameplayEventData* TriggerEventData)
 {
-	Super::EnterAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
-	TriggerCallback(MakeEvent());
+	if (!IsValid(AttackMontage))
+	{
+		UE_LOG(LogMobaCombatGAS, Error, TEXT("[UMobaCombatAbility_NormalAttack_Melee::EnterAbility] 未配置攻击蒙太奇"));
+		return false;
+	}
 	
+	Super::EnterAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
+	
+	Target = ActionContext.Target;
 	if (!Target.IsValid())
 	{
 		return false;
@@ -62,7 +59,6 @@ bool UMobaCombatAbility_NormalAttack_Melee::EnterAbility(
 void UMobaCombatAbility_NormalAttack_Melee::Startup()
 {
 	Super::Startup();
-	TriggerCallback(MakeEvent());
 	
 	if (GetActorInfo().IsNetAuthority())
 	{
@@ -90,7 +86,6 @@ void UMobaCombatAbility_NormalAttack_Melee::Startup()
 void UMobaCombatAbility_NormalAttack_Melee::TriggerAbility()
 {
 	Super::TriggerAbility();
-	TriggerCallback(MakeEvent());
 	
 	Recovery();
 }
@@ -98,23 +93,23 @@ void UMobaCombatAbility_NormalAttack_Melee::TriggerAbility()
 void UMobaCombatAbility_NormalAttack_Melee::Recovery()
 {
 	Super::Recovery();
-	TriggerCallback(MakeEvent());
 }
 
 void UMobaCombatAbility_NormalAttack_Melee::ExitAbility(bool bCanceled)
 {
 	Super::ExitAbility(bCanceled);
-	TriggerCallback(MakeEvent());
 }
 
-FMobaCombatEvent_Action UMobaCombatAbility_NormalAttack_Melee::MakeEvent() const
+void UMobaCombatAbility_NormalAttack_Melee::TriggerCallbackByPhase(const EMobaCombatActionPhase& Phase)
 {
+	CurrentState = Phase;
+	
 	FMobaCombatEvent_Action Event;
 	Event.ActionType = GetActionType();
 	Event.ActionState = GetCurrentState();
 	Event.Target = Target;
 	
-	return Event;
+	TriggerCallback(Event);
 }
 
 void UMobaCombatAbility_NormalAttack_Melee::HandleAttackConform(FGameplayEventData Payload)

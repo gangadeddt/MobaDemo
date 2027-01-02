@@ -29,34 +29,13 @@ USkill_Boris_Skill_1::USkill_Boris_Skill_1()
 
 EMobaCombatStartActionResult USkill_Boris_Skill_1::StartAction(const FMobaCombatActionContext& Request)
 {
-	if (//bNeedTriggerLocally != Request.bNeedTriggerLocally || TODO 验证完之后再补
-		ActionType != Request.ActionType)
+	if (ActionType != Request.ActionType)
 	{
 		return EMobaCombatStartActionResult::Rejected;
 	}
 	
-	ActionContext = Request;
 	if (!Request.Instigator.IsValid())
 	{
-		return EMobaCombatStartActionResult::Rejected;
-	}
-
-	FVector Direction = Request.Direction;
-	Direction.Z = 0.f;
-	if (Direction.SizeSquared2D() < KINDA_SMALL_NUMBER || !Direction.Normalize())
-	{
-		return EMobaCombatStartActionResult::Rejected;
-	}
-
-	if (!IsValid(DashMontage))
-	{
-		UE_LOG(LogMobaAbilities, Error, TEXT("[USkill_Boris_Skill_1::StartAction] dash montage is not configured"));
-		return EMobaCombatStartActionResult::Rejected;
-	}
-
-	if (!IsValid(ImpactMontage))
-	{
-		UE_LOG(LogMobaAbilities, Error, TEXT("[USkill_Boris_Skill_1::StartAction] impact montage is not configured"));
 		return EMobaCombatStartActionResult::Rejected;
 	}
 	
@@ -65,9 +44,8 @@ EMobaCombatStartActionResult USkill_Boris_Skill_1::StartAction(const FMobaCombat
 	{
 		return EMobaCombatStartActionResult::Rejected;
 	}
-		
-	DashDirection = Direction;
-	return TryActivateSelf();
+	
+	return Super::StartAction(Request);
 }
 
 void USkill_Boris_Skill_1::CancelAbility(const FGameplayAbilitySpecHandle Handle,
@@ -82,6 +60,18 @@ bool USkill_Boris_Skill_1::EnterAbility(const FGameplayAbilitySpecHandle Handle,
 	const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo,
 	const FGameplayEventData* TriggerEventData)
 {
+	if (!IsValid(DashMontage))
+	{
+		UE_LOG(LogMobaAbilities, Error, TEXT("[USkill_Boris_Skill_1::StartAction] dash montage is not configured"));
+		return false;
+	}
+
+	if (!IsValid(ImpactMontage))
+	{
+		UE_LOG(LogMobaAbilities, Error, TEXT("[USkill_Boris_Skill_1::StartAction] impact montage is not configured"));
+		return false;
+	}
+	
 	if (bNeedTriggerLocally && !ActorInfo->IsNetAuthority())
 	{
 		if (bWaitingForContext)
@@ -89,18 +79,21 @@ bool USkill_Boris_Skill_1::EnterAbility(const FGameplayAbilitySpecHandle Handle,
 			K2_CancelAbility();
 			return false;
 		}
-	
-		DashDirection = ActionContext.Direction;
-		DashDirection.Z = 0.f;
 	}
 	
-	Super::EnterAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
-	TriggerCallback(MakeEvent());
-
+	DashDirection = ActionContext.Direction;
+	DashDirection.Z = 0.f;
+	if (DashDirection.SizeSquared2D() < KINDA_SMALL_NUMBER || !DashDirection.Normalize())
+	{
+		return false;
+	}
+	
 	if (!ActorInfo || DashDirection.IsNearlyZero())
 	{
 		return false;
 	}
+
+	Super::EnterAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
 	
 	bDashResolved = false;
 	bImpactPhase = false;
@@ -114,7 +107,6 @@ bool USkill_Boris_Skill_1::EnterAbility(const FGameplayAbilitySpecHandle Handle,
 void USkill_Boris_Skill_1::Startup()
 {
 	Super::Startup();
-	TriggerCallback(MakeEvent());
 
 	AActor* Avatar = GetAvatarActorFromActorInfo();
 	if (!IsValid(Avatar))
@@ -182,7 +174,6 @@ void USkill_Boris_Skill_1::Startup()
 void USkill_Boris_Skill_1::TriggerAbility()
 {
 	Super::TriggerAbility();
-	TriggerCallback(MakeEvent());
 	
 	ApplyImpactDamageOnce();
 }
@@ -190,7 +181,6 @@ void USkill_Boris_Skill_1::TriggerAbility()
 void USkill_Boris_Skill_1::Recovery()
 {
 	Super::Recovery();
-	TriggerCallback(MakeEvent());
 }
 
 void USkill_Boris_Skill_1::ExitAbility(bool bCanceled)
@@ -201,7 +191,6 @@ void USkill_Boris_Skill_1::ExitAbility(bool bCanceled)
 	StopAvatarMovement();
 
 	Super::ExitAbility(bCanceled);
-	TriggerCallback(MakeEvent());
 }
 
 void USkill_Boris_Skill_1::HandleDashFinished(EBorisDashEndReason)

@@ -11,14 +11,16 @@ class MOBACOMBATGAS_API UMobaCombatAbility_Death : public UMobaCombatAbility_Bas
 	
 public:
 	UMobaCombatAbility_Death();
-	virtual EMobaCombatStartActionResult StartAction(const FMobaCombatActionContext& Request) override;
 	
 protected:
 	virtual bool EnterAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 		const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 	virtual void Startup() override;
-	virtual void ExitAbility(bool bCanceled) override;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Combat|Ability")
 	TObjectPtr<UAnimMontage> DeathMontage;
+	
+private:
+	UFUNCTION()
+	void HandleDeathMontageCompleted();
 };

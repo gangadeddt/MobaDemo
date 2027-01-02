@@ -28,7 +28,7 @@ protected:
 	virtual void TriggerAbility() override;
 	virtual void Recovery() override;
 	virtual void ExitAbility(bool bCanceled) override;
-	virtual FMobaCombatEvent_Action MakeEvent() const override;
+	virtual void TriggerCallbackByPhase(const EMobaCombatActionPhase& Phase) override;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Combat|Ability")
 	TObjectPtr<UAnimMontage> AttackMontage;

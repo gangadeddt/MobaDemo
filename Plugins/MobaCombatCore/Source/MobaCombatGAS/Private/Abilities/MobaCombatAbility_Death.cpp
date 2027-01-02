@@ -12,25 +12,19 @@ UMobaCombatAbility_Death::UMobaCombatAbility_Death()
 	bNeedTriggerLocally = true;
 }
 
-EMobaCombatStartActionResult UMobaCombatAbility_Death::StartAction(const FMobaCombatActionContext& Request)
-{
-	if (!IsValid(DeathMontage))
-	{
-		UE_LOG(LogMobaCombatGAS, Error, TEXT("[UMobaCombatAbility_NormalAttack_Melee::EnterAbility] 未配置死亡蒙太奇"));
-		return EMobaCombatStartActionResult::Rejected;
-	}
-	
-	return EMobaCombatStartActionResult::Accepted;
-}
-
 bool UMobaCombatAbility_Death::EnterAbility(
 	const FGameplayAbilitySpecHandle Handle,
 	const FGameplayAbilityActorInfo* ActorInfo, 
 	const FGameplayAbilityActivationInfo ActivationInfo,
 	const FGameplayEventData* TriggerEventData)
 {
+	if (!IsValid(DeathMontage))
+	{
+		UE_LOG(LogMobaCombatGAS, Error, TEXT("[UMobaCombatAbility_NormalAttack_Melee::EnterAbility] 未配置死亡蒙太奇"));
+		return false;
+	}
+	
 	Super::EnterAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
-	TriggerCallback(MakeEvent());
 	
 	Startup();
 	return true;
@@ -39,21 +33,24 @@ bool UMobaCombatAbility_Death::EnterAbility(
 void UMobaCombatAbility_Death::Startup()
 {
 	Super::Startup();
-	TriggerCallback(MakeEvent());
 	
 	UAbilityTask_PlayMontageAndWait* DeathTask = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(
 		this,
 		"Moba Normal Attack Melee",
 		DeathMontage,
 		1.f);
-	DeathTask->OnCompleted.AddDynamic(this, &ThisClass::K2_EndAbility);
+	DeathTask->OnCompleted.AddDynamic(this, &ThisClass::HandleDeathMontageCompleted);
 	DeathTask->OnInterrupted.AddDynamic(this, &ThisClass::K2_EndAbility);
 	DeathTask->OnCancelled.AddDynamic(this, &ThisClass::K2_EndAbility);
 	DeathTask->ReadyForActivation();
 }
 
-void UMobaCombatAbility_Death::ExitAbility(bool bCanceled)
+void UMobaCombatAbility_Death::HandleDeathMontageCompleted()
 {
-	Super::ExitAbility(bCanceled);
-	TriggerCallback(MakeEvent());
+	if (AActor* Avatar = GetAvatarActorFromActorInfo())
+	{
+		Avatar->SetActorHiddenInGame(true);
+	}
+	
+	K2_EndAbility();
 }

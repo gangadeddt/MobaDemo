@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include "MobaCombatGAS.h"
 #include "Abilities/GameplayAbility.h"
 #include "Ports/MobaCombatActionPort.h"
 #include "MobaCombatAbility_Base.generated.h"
@@ -44,14 +43,17 @@ protected:
 	virtual void Recovery();
 	// 标志能力结束, 会在 EndAbility 中被调用
 	virtual void ExitAbility(bool bCanceled);
-	virtual FMobaCombatEvent_Action MakeEvent() const;
+	virtual void TriggerCallbackByPhase(const EMobaCombatActionPhase& Phase);
 	void TriggerCallback(const FMobaCombatEvent_Action& Event) const;
 	virtual EMobaCombatStartActionResult TryActivateSelf(bool bAllowRemoteActivation = true) const;
+	void PackActionContext(const FMobaCombatActionContext& Context);
+	bool ContextIsValid() const;
 	
 	EMobaCombatActionPhase CurrentState = EMobaCombatActionPhase::None;
 	TArray<FMobaCombatEventCallback_Action> Callbacks;
 	FGameplayTag ActionType;
 	bool bNeedTriggerLocally = false; // 是否需要本地执行
+	int32 Sequence = INDEX_NONE;
 	
 	UPROPERTY(ReplicatedUsing=OnRep_ActionContext)
 	FMobaCombatActionContext ActionContext;
@@ -59,6 +61,4 @@ protected:
 	
 	UFUNCTION()
 	virtual void OnRep_ActionContext();
-	
-	bool ContextIsValid() const;
 };

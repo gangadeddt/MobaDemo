@@ -1,6 +1,7 @@
 ﻿#include "Abilities/MobaCombatAbility_Base.h"
 
 #include "AbilitySystemComponent.h"
+#include "MobaCombatGAS.h"
 #include "MobaCombatTags.h"
 #include "Net/UnrealNetwork.h"
 
@@ -34,6 +35,12 @@ FMobaCombatActionInfo UMobaCombatAbility_Base::GetActionInfo() const
 
 EMobaCombatStartActionResult UMobaCombatAbility_Base::StartAction(const FMobaCombatActionContext& Request)
 {
+	if (!GetOwningActorFromActorInfo() || !GetOwningActorFromActorInfo()->HasAuthority())
+	{
+		return EMobaCombatStartActionResult::Rejected;
+	}
+	
+	PackActionContext(Request);
 	return EMobaCombatStartActionResult::Accepted;
 }
 
@@ -69,9 +76,6 @@ void UMobaCombatAbility_Base::EndAbility(const FGameplayAbilitySpecHandle Handle
 	bool bReplicateEndAbility, bool bWasCancelled)
 {
 	ExitAbility(bWasCancelled);
-	ActionContext = {};
-	bWaitingForContext = true;
-	
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }
 
@@ -81,37 +85,39 @@ bool UMobaCombatAbility_Base::EnterAbility(
 	const FGameplayAbilityActivationInfo ActivationInfo, 
 	const FGameplayEventData* TriggerEventData)
 {
-	CurrentState = EMobaCombatActionPhase::Begin;
+	TriggerCallbackByPhase(EMobaCombatActionPhase::Begin);
 	return true;
 }
 
 void UMobaCombatAbility_Base::Startup()
 {
-	CurrentState = EMobaCombatActionPhase::Startup;
+	TriggerCallbackByPhase(EMobaCombatActionPhase::Startup);
 }
 
 void UMobaCombatAbility_Base::TriggerAbility()
 {
-	CurrentState = EMobaCombatActionPhase::Triggered;
+	TriggerCallbackByPhase(EMobaCombatActionPhase::Triggered);
 }
 
 void UMobaCombatAbility_Base::Recovery()
 {
-	CurrentState = EMobaCombatActionPhase::Recovery;
+	TriggerCallbackByPhase(EMobaCombatActionPhase::Recovery);
 }
 
 void UMobaCombatAbility_Base::ExitAbility(bool bCanceled)
 {
-	CurrentState = EMobaCombatActionPhase::End;
+	TriggerCallbackByPhase(EMobaCombatActionPhase::End);
 }
 
-FMobaCombatEvent_Action UMobaCombatAbility_Base::MakeEvent() const
+void UMobaCombatAbility_Base::TriggerCallbackByPhase(const EMobaCombatActionPhase& Phase)
 {
+	CurrentState = Phase;
+	
 	FMobaCombatEvent_Action Event;
 	Event.ActionType = GetActionType();
 	Event.ActionState = GetCurrentState();
 	
-	return Event;
+	TriggerCallback(Event);
 }
 
 void UMobaCombatAbility_Base::TriggerCallback(const FMobaCombatEvent_Action& Event) const
@@ -160,6 +166,22 @@ EMobaCombatStartActionResult UMobaCombatAbility_Base::TryActivateSelf(bool bAllo
 	return EMobaCombatStartActionResult::Accepted;
 }
 
+void UMobaCombatAbility_Base::PackActionContext(const FMobaCombatActionContext& Context)
+{
+	if (!GetAvatarActorFromActorInfo() || !GetAvatarActorFromActorInfo()->HasAuthority())
+	{
+		return;
+	}
+	
+	ActionContext = Context;
+	ActionContext.Sequence = Sequence++;
+}
+
+bool UMobaCombatAbility_Base::ContextIsValid() const
+{
+	return ActionContext.ActionType == GetActionType() && ActionContext.Sequence >= Sequence;
+}
+
 void UMobaCombatAbility_Base::OnRep_ActionContext()
 {
 	if (!GetCurrentActorInfo())
@@ -168,8 +190,8 @@ void UMobaCombatAbility_Base::OnRep_ActionContext()
 		return;
 	}
 	
-	UE_LOG(LogTemp, Warning, TEXT("Owner: %s"), *GetTypedOuter<AActor>()->GetName());
-	UE_LOG(LogTemp, Warning, TEXT("IsLocallyControlled: %d"), IsLocallyControlled());
+	// UE_LOG(LogTemp, Warning, TEXT("Owner: %s"), *GetTypedOuter<AActor>()->GetName());
+	// UE_LOG(LogTemp, Warning, TEXT("IsLocallyControlled: %d"), IsLocallyControlled());
 	
 	if (!ContextIsValid())
 	{
@@ -177,22 +199,17 @@ void UMobaCombatAbility_Base::OnRep_ActionContext()
 		return;
 	}
 
-	if (!bWaitingForContext || IsActive())
+	if (IsActive())
 	{
 		UE_LOG(LogTemp, Warning, TEXT("bWaitingForContext: %d, Active: %d"), bWaitingForContext, IsActive());
 		return;
 	}
 	
 	bWaitingForContext = false;
-	if (TryActivateSelf(false) != EMobaCombatStartActionResult::Accepted)
+	if (TryActivateSelf() != EMobaCombatStartActionResult::Accepted)
 	{
 		UE_LOG(LogMobaCombatGAS, Error, 
 			TEXT("[UMobaCombatAbility_Base:OnRep_ActionContext] trigger action %s locally failed"),
 			*ActionType.ToString());
 	}
-}
-
-bool UMobaCombatAbility_Base::ContextIsValid() const
-{
-	return ActionContext.bNeedTriggerLocally == bNeedTriggerLocally && ActionContext.ActionType == ActionType;
 }
